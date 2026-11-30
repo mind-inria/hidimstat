@@ -86,13 +86,13 @@ The library features different Variable Importance Methods (VIM):
   a model refitted just with the feature(s) of interest.
 - `PFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_pitfalls_permutation_importance.html>`_:
   A perturbation-based method that compares the predictive performance of a model on
-  unmodified test data to its performance when the studied feature is marginally permutated.
+  unmodified test data to its performance when the studied feature is marginally permuted.
 - `CFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_cfi.html>`_:
   A perturbation-based method that compares the predictive performance of a model on
-  unmodified test data to its performance when the studied feature is conditionally permutated.
+  unmodified test data to its performance when the studied feature is conditionally permuted.
 - `Desparsified Lasso <https://hidimstat.github.io/stable/generated/gallery/examples/plot_dl_diabetes_confidence.html>`_:
-  Also known as debiased Lasso, it is a method that aims at estimating
-  the regression coefficients.
+  Also known as debiased Lasso, it is a method that aims at at providing
+  confidence intervals for regression coefficients in high dimension.
 - `DCRT <https://hidimstat.github.io/stable/generated/gallery/examples/plot_dcrt_logit.html>`_:
   A variable selection method that tests whether each feature is conditionally
   independent of the target given all other features.
