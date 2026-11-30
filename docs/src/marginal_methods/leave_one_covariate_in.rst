@@ -1,13 +1,13 @@
 .. _leave_one_covariate_in:
 
-Leave-One-Covariate-In
-======================
+Leave-One-Covariate-In (LOCI)
+=============================
 
-Leave One Covariate In (LOCI) is a model-agnostic approach for quantifying the
+LOCI is a model-agnostic approach for quantifying the
 relevance of individual or groups of features in predictive models. It is a
 refitting-based method that compares the predictive performance of the empty
-model (dummy, predicting at change level) with the performance of a model
-refitted just with the feature(s) of interest.
+model (dummy, predicting at chance level) with the performance of a model
+fitted just with the feature(s) of interest.
 
 Theoretical index
 ------------------
