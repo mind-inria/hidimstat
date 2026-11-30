@@ -57,7 +57,7 @@ Two technical challenges arise in this context:
   proposed in :footcite:t:`nadeau1999inference`.
 * Vanishing variance: Under the null hypothesis, even if the loss difference
   converges to zero, the variance of the loss differences also vanishes due to the quadratic
-  functional (:footcite:t:`Williamson_General_2023`) . This makes the standard one-sample
+  functional (:footcite:t:`Williamson_General_2023`). This makes the standard one-sample
   t-test invalid. This second issue can be handled by correcting the variance estimate
   or using other nonparametric test.
 
