@@ -76,7 +76,7 @@ def test_check_preconfigure_model_x_path_attribute_before_fit():
         dl._check_fit_attributes()
 
 
-def test_checkalpha_max_fraction_attribute_before_fit():
+def test_check_alpha_max_fraction_attribute_before_fit():
     """Test checks on alpha_max_fraction attribute before fitting."""
     dl = DesparsifiedLasso(estimator=LassoCV())
     dl.alpha_max_fraction = None
@@ -483,7 +483,7 @@ def test_reid_no_structure_with_no_support(data_generator):
     [(100, 20, 50, 2, 0, 0, 1, 3.0, 0.9)],
     ids=["group reid"],
 )
-def test_group__reid(data_generator):
+def test_group_reidreid(data_generator):
     """
     Estimating (temporal) noise covariance matrix in two scenarios with
     no data structure and an empty support.

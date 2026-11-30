@@ -318,8 +318,8 @@ class DesparsifiedLasso(BaseVariableImportance):
         list_model_x = [clone(model_x) for _ in range(self.n_features_in_)]
         # define the alphas for the Nodewise Lasso
         if self.preconfigure_model_x_path:
-            listalpha_max = alpha_max(X_, X_, fill_diagonal=True, axis=0)
-            alphas = self.alpha_max_fraction * listalpha_max
+            list_alpha_max = alpha_max(X_, X_, fill_diagonal=True, axis=0)
+            alphas = self.alpha_max_fraction * list_alpha_max
             list_model_x = [
                 model.set_params(alpha=alpha)
                 for model, alpha in zip(list_model_x, alphas, strict=False)

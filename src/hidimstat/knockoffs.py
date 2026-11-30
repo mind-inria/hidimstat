@@ -20,7 +20,7 @@ from hidimstat.samplers import GaussianKnockoffs
 from hidimstat.statistical_tools import fdr_threshold, quantile_aggregation
 
 
-def setalpha_max_lasso_path(estimator, X_ko, n_features, y, n_alphas=20):
+def set_alpha_max_lasso_path(estimator, X_ko, n_features, y, n_alphas=20):
     """
     Configure a LassoCV estimator's regularization path for concatenated features.
 
@@ -463,7 +463,7 @@ class ModelXKnockoff(BaseVariableImportance):
                 n_alphas = estimator_.n_alphas
             else:
                 n_alphas = 10
-            estimator_ = setalpha_max_lasso_path(
+            estimator_ = set_alpha_max_lasso_path(
                 estimator_, X_ko, n_features, y, n_alphas=n_alphas
             )
 

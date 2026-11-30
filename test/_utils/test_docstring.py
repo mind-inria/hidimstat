@@ -167,7 +167,7 @@ def test_reindent_embedded_newline_with_trailing_blank_line():
     assert _reindent(lines) == "hello\nworld\nfoo\nbar"
 
 
-def test_smokeaggregate_docstring():
+def test_smoke_aggregate_docstring():
     """
     Smoke test for docstring aggregation function
     """
