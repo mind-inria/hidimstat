@@ -2,7 +2,6 @@ from copy import copy
 
 import matplotlib.pyplot as plt
 import numpy as np
-import pandas as pd
 import seaborn as sns
 from sklearn.inspection import partial_dependence
 
@@ -62,27 +61,20 @@ class PDP:
         else:
             feature_names = [f"X{idx}" for idx in feature_ids]
 
-        partial_dep = partial_dependence(self.estimator, X, features=features)
+        pd = partial_dependence(self.estimator, X, features=features)
         return plotting_func(
-            X, partial_dep, feature_ids, feature_names, cmap=cmap, **kwargs
+            X, pd, feature_ids, feature_names, cmap=cmap, **kwargs
         )
 
     @staticmethod
-    def _plot_1d(
-        X, partial_dep, feature_ids, feature_names, cmap=None, **kwargs
-    ):
+    def _plot_1d(X, pd, feature_ids, feature_names, cmap=None, **kwargs):
         """Plot the Partial Dependence Plot for a single feature."""
         del cmap  # only there for API compatibility
         _, axes = plt.subplots(2, 1, height_ratios=[0.2, 1])
         ax = axes[0]
 
-        if isinstance(X, pd.DataFrame):
-            column_to_plot = X.loc[:, feature_names]
-        else:
-            column_to_plot = X[:, feature_ids[0]]
-
-        sns.kdeplot(column_to_plot, ax=ax, legend=False, fill=True)
-        sns.rugplot(column_to_plot, ax=ax, height=0.25, legend=False)
+        sns.kdeplot(X[:, feature_ids[0]], ax=ax, legend=False, fill=True)
+        sns.rugplot(X[:, feature_ids[0]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax, left=True)
         # Plot partial dependence
         ax.spines["left"].set_visible(False)
@@ -91,11 +83,7 @@ class PDP:
         ax.yaxis.set_visible(False)
 
         ax = axes[1]
-        sns.lineplot(
-            x=partial_dep["grid_values"][0],
-            y=partial_dep["average"][0],
-            **kwargs,
-        )
+        sns.lineplot(x=pd["grid_values"][0], y=pd["average"][0], **kwargs)
         ax.set_xlabel(feature_names[0])
         ax.set_ylabel("Partial Dependence")
         sns.despine(ax=ax)
@@ -103,13 +91,11 @@ class PDP:
         return axes
 
     @staticmethod
-    def _plot_2d(
-        X, partial_dep, feature_ids, feature_names, cmap="viridis", **kwargs
-    ):
+    def _plot_2d(X, pd, feature_ids, feature_names, cmap="viridis", **kwargs):
         """Plot the Partial Dependence Plot for two features."""
-        x = partial_dep["grid_values"][0]
-        y = partial_dep["grid_values"][1]
-        z = partial_dep["average"][0]
+        x = pd["grid_values"][0]
+        y = pd["grid_values"][1]
+        z = pd["average"][0]
 
         xx, yy = np.meshgrid(x, y, indexing="ij")
 
@@ -124,12 +110,8 @@ class PDP:
         sns.despine(ax=ax)
 
         ax = axes[0, 0]
-        if isinstance(X, pd.DataFrame):
-            col_x_to_plot = X.loc[:, feature_names[0]]
-        else:
-            col_x_to_plot = X[:, feature_ids[0]]
-        sns.kdeplot(col_x_to_plot, ax=ax, legend=False, fill=True)
-        sns.rugplot(col_x_to_plot, ax=ax, height=0.25, legend=False)
+        sns.kdeplot(X[:, feature_ids[0]], ax=ax, legend=False, fill=True)
+        sns.rugplot(X[:, feature_ids[0]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax)
         ax.spines["left"].set_visible(False)
         ax.spines["bottom"].set_visible(True)
@@ -137,12 +119,8 @@ class PDP:
         ax.yaxis.set_visible(False)
 
         ax = axes[1, 1]
-        if isinstance(X, pd.DataFrame):
-            col_y_to_plot = X.loc[:, feature_names[1]]
-        else:
-            col_y_to_plot = X[:, feature_ids[1]]
-        sns.kdeplot(y=col_y_to_plot, ax=ax, legend=False, fill=True)
-        sns.rugplot(y=col_y_to_plot, ax=ax, height=0.25, legend=False)
+        sns.kdeplot(y=X[:, feature_ids[1]], ax=ax, legend=False, fill=True)
+        sns.rugplot(y=X[:, feature_ids[1]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax)
         ax.spines["bottom"].set_visible(False)
         ax.yaxis.set_ticks([])
