@@ -483,7 +483,7 @@ def test_reid_no_structure_with_no_support(data_generator):
     [(100, 20, 50, 2, 0, 0, 1, 3.0, 0.9)],
     ids=["group reid"],
 )
-def test_group_reidreid(data_generator):
+def test_group_reid(data_generator):
     """
     Estimating (temporal) noise covariance matrix in two scenarios with
     no data structure and an empty support.
