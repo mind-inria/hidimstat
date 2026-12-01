@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from hidimstat._utils.grid import (
+from hidimstat.visualization.utils import (
     bin_indices,
     build_quantile_grid_1d,
     build_quantile_grid_2d,
