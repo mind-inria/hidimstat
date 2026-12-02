@@ -56,7 +56,7 @@ class BaseVariableImportance(BaseEstimator):
 
     def _initial_fit(self, estimator: BaseEstimator, *args) -> BaseEstimator:
         """
-        Run initial fit of a sklearn estimator.
+        Run initial fit of an sklearn estimator.
 
         Use during fit if an unfitted estimator was passed at instantiation.
         """
