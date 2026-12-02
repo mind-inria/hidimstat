@@ -67,7 +67,7 @@ X_mnist, y_mnist = mnist_dataset.data, mnist_dataset.target
 n_samples = 500
 mask_4_7 = (y_mnist == "4") | (y_mnist == "7")
 X_4_7, y_4_7 = (
-    X_mnist[mask_4_7].astype(np.float32),
+    X_mnist[mask_4_7].astype(np.float32) / 255.0,
     y_mnist[mask_4_7].astype(int),
 )
 X_4_7, y_4_7 = resample(
@@ -92,7 +92,7 @@ axes[2].set_title("Digits 4 vs 7", fontweight="bold", y=1.0)
 
 
 # %%
-# We now create the Skorch model, and build a pipeline with a StandardScaler.
+# We now create the Skorch model.
 # Skorch allows the model to be run either on a cuda device or on cpu.
 
 import torch.cuda
