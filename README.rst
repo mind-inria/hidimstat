@@ -76,9 +76,8 @@ The library incorporates the following 3 main features:
   `Shapley Additive Global Explanation (SAGE) <https://hidimstat.github.io/stable/generated/gallery/examples/plot_msage.html>`_)
   or perturbation-based estimators
   (`PFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_pitfalls_permutation_importance.html>`_,
-  `CFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_cfi.html>`_) are implemented
-  to compute variable importance, each method with its own measure.
-- Variable selection: each implemented method can perform variable selection with statistical guarantees,
+  `CFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_cfi.html>`_) are implemented.
+- Variable selection: many implemented method can perform variable selection with statistical guarantees,
   but methods such as
   `DCRT <https://hidimstat.github.io/stable/generated/gallery/examples/plot_dcrt_logit.html>`_
   or `Model-X Knockoffs <https://hidimstat.github.io/stable/generated/gallery/examples/plot_knockoffs_wisconsin.html>`_
