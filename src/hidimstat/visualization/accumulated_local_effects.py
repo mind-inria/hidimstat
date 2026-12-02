@@ -826,9 +826,7 @@ class ALE:
         ax_right = ax_main.twinx()
         ymin, ymax = ax_main.get_ylim()
         ax_right.set_ylim(ymin + mean_prediction, ymax + mean_prediction)
-        ax_right.set_ylabel(
-            "Mean modele prediction", rotation=270, labelpad=15
-        )
+        ax_right.set_ylabel("Mean model prediction", rotation=270, labelpad=15)
 
         sns.despine(ax=ax_main, right=False)
         plt.tight_layout()
