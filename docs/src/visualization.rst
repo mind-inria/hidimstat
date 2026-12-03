@@ -7,8 +7,8 @@ Tools for visualization
 Partial Dependence Plots (PDP) and Accumulated Local Effects (ALE) are
 model-agnostic visualization tools. They show how the predictions of a fitted
 model change when one feature of interest varies. Unlike
-variable importance methods, which yield a scalard importance estimate per feature,
-they describe the shape of the effect of a feature on the target outcome.
+variable importance methods, which yield a global importance estimate per feature,
+they describe the shape of the local effect of a feature on the target outcome.
 
 
 Partial Dependence Plots (PDP)
@@ -51,7 +51,7 @@ data, and we look at the PDP of the second feature, :math:`X_2`::
     >>> generator = np.random.default_rng(92)
     >>> X1 = generator.uniform(-1, 1, 5000)
     >>> X2 = X1 + generator.normal(0, 0.1, 5000)  # strongly correlated with X1
-    >>> y = X1**2 + generator.normal(0, 0.05, 5000)
+    >>> y = X1**2 + generator.normal(0, 0.05, 200)
     >>> X = pd.DataFrame({"X1": X1, "X2": X2})
 
     >>> X_train, X_test, y_train, y_test = train_test_split(
@@ -72,7 +72,9 @@ data, and we look at the PDP of the second feature, :math:`X_2`::
 
 Since :math:`y` does not depend directly on :math:`X_2`, an ideal
 interpretation should be a flat line. However, the PDP displays a pronounced
-U-shaped curve for :math:`X_2`.
+U-shaped curve for :math:`X_2`. The plotted curve covers the full range of values
+for the feature. However, the PDP may be unreliable in low-density regions,
+which is why the library also plots the marginal distribution on top.
 
 
 Limitations of PDP
@@ -106,19 +108,29 @@ by relying on the conditional distribution of the other features. Instead of
 predicting at an unrealistic point, ALE measures how the prediction changes
 when feature :math:`j` varies locally, only among samples whose
 :math:`X^j` is already close to that value. These local effects are then
-accumulated:
+accumulated.
+
+Let :math:`z` be a value of feature :math:`j`. The local effect at
+:math:`z` is the rate of change of the prediction with respect to
+:math:`X^j`, :math:`\partial \mu(X) / \partial X^j`, evaluated only among
+samples very close to :math:`z`. The other features are
+averaged over their distribution given :math:`X^j = z`, so that only realistic
+combinations of values are considered. Summing these local effects for
+:math:`z` going from a lower bound :math:`z_0` of the support of :math:`X^j`
+up to :math:`x` gives:
 
 .. math::
     \mathrm{ALE}_j(x) = \int_{z_{0}}^{x}
     \mathbb{E}\left[ \frac{\partial \mu(X)}{\partial X^j} \,\middle|\, X^j = z \right] dz
     - c,
 
-where :math:`z_0` is a lower bound of the support of :math:`X^j`, and
-:math:`c` is a constant such that :math:`\mathbb{E}[\mathrm{ALE}_j(X^j)] = 0`.
+where :math:`c` is a constant such that
+:math:`\mathbb{E}[\mathrm{ALE}_j(X^j)] = 0`.
 
 For estimation, the range of :math:`X^j` is split into :math:`K` intervals
 (bins) :math:`]z_{k-1}, z_k]` defined by quantiles. Let :math:`n_k` be the
-number of samples in bin :math:`k`. The local effect in each bin is the average
+number of samples in bin :math:`k`, and :math:`k(x)` the index of the bin
+containing :math:`x`. The local effect in each bin is the average
 finite difference of the prediction, obtained by moving each sample from one
 edge of its bin to the other while keeping its other features unchanged:
 
@@ -157,7 +169,10 @@ In contrast to the PDP, the ALE of :math:`X_2` is almost flat around zero: it
 isolates the direct contribution of :math:`X_2` by blocking the effect of
 :math:`X_1`. Note that ALE curves are centered, so their vertical scale differs
 from the PDP by the mean prediction. To compare both curves on the same scale,
-shift one of the y-axes by this value.
+shift one of the y-axes by this value. Local effects are estimated in regions
+that depend on the data, so the ALE of a feature in sparsely populated
+regions of the space should be interpreted with caution, which is why the
+marginal distribution is also plotted for ALE.
 
 
 Limitations of ALE
@@ -173,17 +188,8 @@ ALE is more robust to correlated features, but it has its own limitations:
   depends on this arbitrary choice, and the notion of "local" change is less
   interpretable. Categories with few samples also yield unstable estimates.
   PDP is more natural in this case as it simply evaluates each category.
-* **Direct effects only**: By construction, ALE isolates the direct effect of a
-  feature. The indirect effect that goes through correlated features is
-  deliberately discarded, so ALE can underestimate the effect
-  of a feature that acts as a proxy.
 * **Binning sensitivity**: Results depend on the number of bins. Too few bins
   smooth out the effect, while too many leave sparse bins with noisy estimates.
-* **Interpretation across features**: Local effects are estimated in regions
-  that depend on the data, so the ALE of a feature in sparsely populated
-  regions of the space should be interpreted with caution.
-* **Interactions**: First-order ALE does not describe interactions between
-  features, which require second-order ALE.
 
 You can see the `full example <sphx_glr_auto_examples_plot_comparison_pdp_ale.py>`
 in the Examples Gallery.
