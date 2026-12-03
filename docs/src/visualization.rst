@@ -152,7 +152,7 @@ Using the model trained above, we compute the ALE of :math:`X_2`::
     the marginal distribution of :math:`X_2`
 
 Here, ``grid_resolution`` controls the number of bins :math:`K`, and
-``confidence_level`` the level of the confidence band (``0`` disables it).
+``confidence_level`` the level of the confidence band.
 In contrast to the PDP, the ALE of :math:`X_2` is almost flat around zero: it
 isolates the direct contribution of :math:`X_2` by blocking the effect of
 :math:`X_1`. Note that ALE curves are centered, so their vertical scale differs
