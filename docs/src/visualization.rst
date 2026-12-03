@@ -7,8 +7,8 @@ Tools for visualization
 Partial Dependence Plots (PDP) and Accumulated Local Effects (ALE) are
 model-agnostic visualization tools. They show how the predictions of a fitted
 model change when one feature of interest varies. Unlike
-variable importance methods, they describe the shape of the effect of a
-feature on the target outcome rather than a single relevance score.
+variable importance methods, which yield a scalard importance estimate per feature,
+they describe the shape of the effect of a feature on the target outcome.
 
 
 Partial Dependence Plots (PDP)
