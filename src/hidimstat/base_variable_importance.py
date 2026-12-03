@@ -33,11 +33,20 @@ class BaseVariableImportance(BaseEstimator):
 
     Methods
     -------
-    selection(k_best=None, percentile=None, threshold=None, threshold_pvalue=None)
-        Selects features based on importance scores and/or p-values using various criteria.
+    importance_selection(k_best=None, percentile=None, threshold_max=None, threshold_min=None)
+        Selects features based on variable importance.
 
-    _check_importance()
-        Checks if importance scores and p-values have been computed.
+    pvalue_selection(k_lowest=None, percentile=None, threshold_max=0.05, threshold_min=None, alternative_hypothesis=False)
+        Selects features based on p-values.
+
+    fdr_selection(fdr, fdr_control="bhq", reshaping_function=None, two_tailed_test=False)
+        Performs feature selection based on False Discovery Rate (FDR) control.
+
+    fwer_selection(fwer, procedure="bonferroni", n_tests=None, two_tailed_test=False)
+        Performs feature selection based on Family-Wise Error Rate (FWER) control.
+
+    plot_importance(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs)
+        Plot feature importances as a horizontal bar plot.
     """
 
     def __init__(self):
@@ -398,15 +407,11 @@ class GroupVariableImportanceMixin:
     ----------
     n_feature_groups_ : int
         Number of feature groups.
-    _feature_groups_ids_ : array-like
-        List of feature indices for each group.
 
     Methods
     -------
     fit(X, y=None)
         Identifies feature groups and validates input data structure.
-    _check_compatibility(X)
-        Validates compatibility between input data and fitted groups.
     """
 
     def __init__(self, feature_groups=None):
