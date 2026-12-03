@@ -160,7 +160,7 @@ Using the model trained above, we compute the ALE of :math:`X_2`::
     :width: 80%
     :align: center
 
-    The ALE is displayed in the center, while the top strip displays
+    The ALE is displayed in the center, and the top strip displays
     the marginal distribution of :math:`X_2`
 
 Here, ``grid_resolution`` controls the number of bins :math:`K`, and
