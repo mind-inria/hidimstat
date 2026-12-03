@@ -191,7 +191,7 @@ ALE is more robust to correlated features, but it has its own limitations:
 * **Binning sensitivity**: Results depend on the number of bins. Too few bins
   smooth out the effect, while too many leave sparse bins with noisy estimates.
 
-You can see the `full example <sphx_glr_auto_examples_plot_comparison_pdp_ale.py>`
+You can see the :ref:`full example <sphx_glr_auto_examples_plot_comparison_pdp_ale.py>`
 in the Examples Gallery.
 
 References
