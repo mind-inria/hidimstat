@@ -127,7 +127,7 @@ class BaseVariableImportance(BaseEstimator):
         ------
         NotImplementedError
             Derived classes should implement this method by returning
-            the computed 'importances_' attribute.
+            the computed ``importances_`` attribute.
         """
         raise NotImplementedError
 
@@ -289,9 +289,9 @@ class BaseVariableImportance(BaseEstimator):
         Raises
         ------
         ValueError
-            If `importances_` haven't been computed yet
+            If ``importances_`` haven't been computed yet
         hidimstat.InternalError
-            If `pvalues_` are missing or fdr_control is invalid
+            If ``pvalues_`` are missing or fdr_control is invalid
         """
         self._check_importance()
         if self.pvalues_ is None:
@@ -405,7 +405,7 @@ class BaseVariableImportance(BaseEstimator):
                     str(j) for j in range(self.importances_.shape[-1])
                 ]
         elif isinstance(feature_names, list):
-            if not np.all(isinstance(name, str) for name in feature_names):
+            if not all(isinstance(name, str) for name in feature_names):
                 raise ValueError("'feature_names' should be a list of strings")
         else:
             raise ValueError("'feature_names' should be a list")
