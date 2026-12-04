@@ -70,22 +70,23 @@ class PDP:
     def _plot_1d(X, pd, feature_ids, feature_names, cmap=None, **kwargs):
         """Plot the Partial Dependence Plot for a single feature."""
         del cmap  # only there for API compatibility
-        _, axes = plt.subplots(2, 1, height_ratios=[0.2, 1])
+        _, axes = plt.subplots(2, 1, height_ratios=[0.2, 1], sharex=True)
         ax = axes[0]
 
         sns.kdeplot(X[:, feature_ids[0]], ax=ax, legend=False, fill=True)
         sns.rugplot(X[:, feature_ids[0]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax, left=True)
-        # Plot partial dependence
-        ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(True)
-        ax.xaxis.set_ticks([])
+        ax.tick_params(axis="x", which="both", bottom=False, top=False)
         ax.yaxis.set_visible(False)
 
+        # Plot partial dependence
         ax = axes[1]
+        low, high = pd["grid_values"][0].min(), pd["grid_values"][0].max()
+        margin = (high - low) * 0.05
         sns.lineplot(x=pd["grid_values"][0], y=pd["average"][0], **kwargs)
         ax.set_xlabel(feature_names[0])
         ax.set_ylabel("Partial Dependence")
+        ax.set_xlim(low - margin, high + margin)
         sns.despine(ax=ax)
         plt.tight_layout()
         return axes
@@ -100,30 +101,39 @@ class PDP:
         xx, yy = np.meshgrid(x, y, indexing="ij")
 
         _, axes = plt.subplots(
-            2, 2, figsize=(8, 6), height_ratios=[0.2, 1], width_ratios=[1, 0.2]
+            nrows=2,
+            ncols=2,
+            figsize=(8, 6),
+            height_ratios=[0.2, 1],
+            width_ratios=[1, 0.2],
+            sharex=True,
+            sharey=True,
         )
         ax = axes[1, 0]
+        low_x, high_x = xx.min(), xx.max()
+        low_y, high_y = yy.min(), yy.max()
+        margin_x = (high_x - low_x) * 0.05
+        margin_y = (high_y - low_y) * 0.05
         contour = ax.contour(xx, yy, z, cmap=cmap, **kwargs)
         ax.set_xlabel(feature_names[0])
         ax.set_ylabel(feature_names[1])
         ax.clabel(contour, inline=True, fontsize=10)
+        ax.set_xlim(low_x - margin_x, high_x + margin_x)
+        ax.set_ylim(low_y - margin_y, high_y + margin_y)
         sns.despine(ax=ax)
 
         ax = axes[0, 0]
         sns.kdeplot(X[:, feature_ids[0]], ax=ax, legend=False, fill=True)
         sns.rugplot(X[:, feature_ids[0]], ax=ax, height=0.25, legend=False)
-        sns.despine(ax=ax)
-        ax.spines["left"].set_visible(False)
-        ax.spines["bottom"].set_visible(True)
-        ax.xaxis.set_ticks([])
+        sns.despine(ax=ax, left=True)
+        ax.tick_params(axis="x", which="both", bottom=False, top=False)
         ax.yaxis.set_visible(False)
 
         ax = axes[1, 1]
         sns.kdeplot(y=X[:, feature_ids[1]], ax=ax, legend=False, fill=True)
         sns.rugplot(y=X[:, feature_ids[1]], ax=ax, height=0.25, legend=False)
-        sns.despine(ax=ax)
-        ax.spines["bottom"].set_visible(False)
-        ax.yaxis.set_ticks([])
+        sns.despine(ax=ax, bottom=True)
+        ax.tick_params(axis="y", which="both", left=False, right=False)
         ax.xaxis.set_visible(False)
 
         axes[0, 1].remove()
