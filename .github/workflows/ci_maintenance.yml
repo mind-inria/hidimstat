@@ -50,8 +50,11 @@ jobs:
 
       - name: Get branch name
         id: get_branch_name
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PUSH_REF: ${{ github.ref_name }}
         run: |
-          echo "BRANCH_NAME=${{ github.event.pull_request.head.ref || github.ref_name }}" >> $GITHUB_OUTPUT
+          echo "BRANCH_NAME=${HEAD_REF:-$PUSH_REF}" >> $GITHUB_OUTPUT
 
       - name: Save PR metadata for downstream publish workflow
         if: github.event_name == 'pull_request'
