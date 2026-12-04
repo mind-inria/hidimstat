@@ -176,7 +176,7 @@ Since :math:`y` does not depend directly on :math:`X_2`,
 the ALE of :math:`X_2` is almost flat around zero: it
 isolates the direct contribution of :math:`X_2` by blocking the effect of
 :math:`X_1`. Note that ALE curves are centered, so their vertical scale differs
-from the PDP by the mean prediction. Local effects are estimated in regions
+from the PDP plotted on the same data by the mean prediction. Local effects are estimated in regions
 that depend on the data, so the ALE of a feature in sparsely populated
 regions of the space should be interpreted with caution, which is why the
 marginal distribution is also plotted for ALE. You can find
