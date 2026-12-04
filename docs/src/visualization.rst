@@ -63,10 +63,12 @@ data, and we look at the PDP of the first feature, :math:`X_1`:
     pdp = PDP(model, feature_names=X.columns)
     pdp_axes = pdp.plot(X_test.to_numpy(), features=0)
 
-The PDP recovers the quadratic effect of :math:`X_1`: the curve is a parabola,
-as expected. Since the features are independent, averaging over the other
-feature does not create unrealistic samples, and the PDP can be read as the
-effect of :math:`X_1` on the prediction. You can find :ref:`another example <plot_partial_dependency_plot.py>`
+As expected, the curve is a parabola showing that PDP recovers
+the quadratic effect of :math:`X_1`. Since the features are
+independent, averaging over the other feature does not create
+unrealistic samples, and the PDP can be read as the effect of
+:math:`X_1` on the prediction.
+You can find :ref:`another example <plot_partial_dependency_plot.py>`
 in our Examples Gallery.
 
 
