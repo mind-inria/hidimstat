@@ -1,9 +1,21 @@
-from copy import copy
-
 import matplotlib.pyplot as plt
 import numpy as np
 import seaborn as sns
 from sklearn.inspection import partial_dependence
+
+
+def _plot_marginal(values, ax, vertical=False):
+    """Plot the KDE and rug of a feature's marginal distribution."""
+    data = {"y": values} if vertical else {"x": values}
+    sns.kdeplot(**data, ax=ax, legend=False, fill=True)
+    sns.rugplot(**data, ax=ax, height=0.25, legend=False)
+    sns.despine(ax=ax, left=not vertical, bottom=vertical)
+    if vertical:
+        ax.tick_params(axis="y", which="both", left=False, right=False)
+        ax.xaxis.set_visible(False)
+    else:
+        ax.tick_params(axis="x", which="both", bottom=False, top=False)
+        ax.yaxis.set_visible(False)
 
 
 class PDP:
@@ -46,44 +58,47 @@ class PDP:
             - `sns.lineplot` for 1D PDP
             - `ax.contour` for 2D PDP
         """
-        if isinstance(features, int):
+        if isinstance(features, (int, np.integer)):
             feature_ids = [features]
-            plotting_func = self._plot_1d
-        elif isinstance(features, list):
-            if len(features) > 2:
-                raise ValueError("Only 1D and 2D PDP plots are supported")
-            else:
-                feature_ids = copy(features)
-                plotting_func = self._plot_2d
+        else:
+            feature_ids = list(features)
+
+        if len(feature_ids) not in (1, 2):
+            raise ValueError("Only 1D and 2D PDP plots are supported")
 
         if self.feature_names is not None:
             feature_names = [self.feature_names[idx] for idx in feature_ids]
         else:
             feature_names = [f"X{idx}" for idx in feature_ids]
 
-        pd = partial_dependence(self.estimator, X, features=features)
-        return plotting_func(
-            X, pd, feature_ids, feature_names, cmap=cmap, **kwargs
-        )
+        pdp = partial_dependence(self.estimator, X, features=features)
+
+        values = np.asarray(X)[:, feature_ids]
+        if len(feature_ids) == 1:
+            return self._plot_1d(values, pdp, feature_names, **kwargs)
+        return self._plot_2d(values, pdp, feature_names, cmap=cmap, **kwargs)
 
     @staticmethod
-    def _plot_1d(X, pd, feature_ids, feature_names, cmap=None, **kwargs):
+    def _plot_1d(values, pdp, feature_names, cmap=None, **kwargs):
         """Plot the Partial Dependence Plot for a single feature."""
         del cmap  # only there for API compatibility
         _, axes = plt.subplots(2, 1, height_ratios=[0.2, 1], sharex=True)
         ax = axes[0]
 
+        _plot_marginal(values[:, 0], ax=axes[0])
+        """
         sns.kdeplot(X[:, feature_ids[0]], ax=ax, legend=False, fill=True)
         sns.rugplot(X[:, feature_ids[0]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax, left=True)
         ax.tick_params(axis="x", which="both", bottom=False, top=False)
         ax.yaxis.set_visible(False)
+        """
 
         # Plot partial dependence
         ax = axes[1]
-        low, high = pd["grid_values"][0].min(), pd["grid_values"][0].max()
+        low, high = pdp["grid_values"][0].min(), pdp["grid_values"][0].max()
         margin = (high - low) * 0.05
-        sns.lineplot(x=pd["grid_values"][0], y=pd["average"][0], **kwargs)
+        sns.lineplot(x=pdp["grid_values"][0], y=pdp["average"][0], **kwargs)
         ax.set_xlabel(feature_names[0])
         ax.set_ylabel("Partial Dependence")
         ax.set_xlim(low - margin, high + margin)
@@ -92,15 +107,11 @@ class PDP:
         return axes
 
     @staticmethod
-    def _plot_2d(X, pd, feature_ids, feature_names, cmap="viridis", **kwargs):
+    def _plot_2d(values, pdp, feature_names, cmap="viridis", **kwargs):
         """Plot the Partial Dependence Plot for two features."""
-        x = pd["grid_values"][0]
-        y = pd["grid_values"][1]
-        z = pd["average"][0]
+        xx, yy = np.meshgrid(*pdp["grid_values"], indexing="ij")
 
-        xx, yy = np.meshgrid(x, y, indexing="ij")
-
-        _, axes = plt.subplots(
+        fig, axes = plt.subplots(
             nrows=2,
             ncols=2,
             figsize=(8, 6),
@@ -109,12 +120,13 @@ class PDP:
             sharex=True,
             sharey=True,
         )
+
         ax = axes[1, 0]
         low_x, high_x = xx.min(), xx.max()
         low_y, high_y = yy.min(), yy.max()
         margin_x = (high_x - low_x) * 0.05
         margin_y = (high_y - low_y) * 0.05
-        contour = ax.contour(xx, yy, z, cmap=cmap, **kwargs)
+        contour = ax.contour(xx, yy, pdp["average"][0], cmap=cmap, **kwargs)
         ax.set_xlabel(feature_names[0])
         ax.set_ylabel(feature_names[1])
         ax.clabel(contour, inline=True, fontsize=10)
@@ -122,7 +134,9 @@ class PDP:
         ax.set_ylim(low_y - margin_y, high_y + margin_y)
         sns.despine(ax=ax)
 
-        ax = axes[0, 0]
+        _plot_marginal(values[:, 0], axes[0, 0])
+        _plot_marginal(values[:, 1], axes[1, 1], vertical=True)
+        """ax = axes[0, 0]
         sns.kdeplot(X[:, feature_ids[0]], ax=ax, legend=False, fill=True)
         sns.rugplot(X[:, feature_ids[0]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax, left=True)
@@ -134,8 +148,8 @@ class PDP:
         sns.rugplot(y=X[:, feature_ids[1]], ax=ax, height=0.25, legend=False)
         sns.despine(ax=ax, bottom=True)
         ax.tick_params(axis="y", which="both", left=False, right=False)
-        ax.xaxis.set_visible(False)
+        ax.xaxis.set_visible(False)"""
 
         axes[0, 1].remove()
-        plt.tight_layout()
+        fig.tight_layout()
         return axes
