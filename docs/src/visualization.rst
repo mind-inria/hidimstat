@@ -68,7 +68,7 @@ the quadratic effect of :math:`X_1`. Since the features are
 independent, averaging over the other feature does not create
 unrealistic samples, and the PDP can be read as the effect of
 :math:`X_1` on the prediction.
-You can find :ref:`another example <plot_partial_dependency_plot.py>`
+You can find :ref:`another example <sphx_glr_generated_gallery_examples_plot_partial_dependency_plot.py>`
 in our Examples Gallery.
 
 
@@ -180,8 +180,8 @@ from the PDP plotted on the same data by the mean prediction. Local effects are 
 that depend on the data, so the ALE of a feature in sparsely populated
 regions of the space should be interpreted with caution, which is why the
 marginal distribution is also plotted for ALE. You can find
-a :ref:`comparison of PDP and ALE <plot_comparison_pdp_ale.py>` in our
-Examples Gallery.
+a :ref:`comparison of PDP and ALE <sphx_glr_generated_gallery_examples_plot_comparison_pdp_ale.py>`
+in our Examples Gallery.
 
 
 Limitations of ALE
