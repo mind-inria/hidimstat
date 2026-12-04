@@ -7,7 +7,7 @@ However, with the help of a third party library `Skorch <https://skorch.readthed
 PyTorch can be interfaced with Hidimstat, and provide all of its functionalities.
 In this example, we define a Convolutional Neural Network (CNN) in Skorch,
 and perform pixel-wise feature importance in a binary classification setup,
-through the MNIST digits dataset, between digits 4 vs 7 and 0 vs 1.
+with the MNIST digits dataset, between digits 4 vs 7 and 0 vs 1.
 """
 
 # %%
