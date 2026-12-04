@@ -33,6 +33,16 @@ class BaseVariableImportance(BaseEstimator):
 
     Methods
     -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
     selection(k_best=None, percentile=None, threshold=None, threshold_pvalue=None)
         Selects features based on importance scores and/or p-values using various criteria.
 
@@ -73,6 +83,26 @@ class BaseVariableImportance(BaseEstimator):
 
         return estimator
 
+    def fit(self, X, y):
+        """
+        Fit variable importance estimator on input data.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            The training input samples.
+        y : array-like, optional
+            The target values. Not used, present for API consistency.
+            Defaults to None.
+
+        Raises
+        ------
+        NotImplementedError
+            Derived classes should implement this method by returning
+            the instance itself to authorize method chaining.
+        """
+        raise NotImplementedError
+
     def _check_importance(self):
         """
         Checks if the importance scores have been computed.
@@ -81,6 +111,51 @@ class BaseVariableImportance(BaseEstimator):
             raise ValueError(
                 "The importance method need to be called before calling this method."
             )
+
+    def importance(self, X, y):
+        """
+        Compute feature importance scores on input data.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            The input samples on which to compute variable importance.
+        y : array-like, optional
+            The target values.
+
+        Raises
+        ------
+        NotImplementedError
+            Derived classes should implement this method by returning
+            the computed ``importances_`` attribute.
+        """
+        raise NotImplementedError
+
+    def fit_importance(self, X, y):
+        """
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            Training data.
+        y : array-like of shape (n_samples,)
+            Target values.
+
+        Returns
+        -------
+        importances_ : ndarray of shape (n_groups,)
+            The calculated importance scores for each feature group.
+            Higher values indicate greater importance.
+
+        Notes
+        -----
+        This method first calls fit() to identify feature groups, then calls
+        importance() to compute the importance scores for each group.
+        """
+        self.fit(X, y)
+        return self.importance(X, y)
 
     def importance_selection(
         self,
@@ -214,9 +289,9 @@ class BaseVariableImportance(BaseEstimator):
         Raises
         ------
         ValueError
-            If `importances_` haven't been computed yet
+            If ``importances_`` haven't been computed yet
         hidimstat.InternalError
-            If `pvalues_` are missing or fdr_control is invalid
+            If ``pvalues_`` are missing or fdr_control is invalid
         """
         self._check_importance()
         if self.pvalues_ is None:
@@ -330,7 +405,7 @@ class BaseVariableImportance(BaseEstimator):
                     str(j) for j in range(self.importances_.shape[-1])
                 ]
         elif isinstance(feature_names, list):
-            if not np.all(isinstance(name, str) for name in feature_names):
+            if not all(isinstance(name, str) for name in feature_names):
                 raise ValueError("'feature_names' should be a list of strings")
         else:
             raise ValueError("'feature_names' should be a list")

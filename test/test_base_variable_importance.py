@@ -63,6 +63,27 @@ def test_check_estimator_attribute_before_fit():
 ###########################################################################################
 
 
+def test_fit_error(create_bvi):
+    """Test that calling fit() throws a NotImplementedError"""
+    bvi = create_bvi
+    with pytest.raises(NotImplementedError):
+        bvi.fit(None, None)
+
+
+def test_importance_error(create_bvi):
+    """Test that calling importance() throws a NotImplementedError"""
+    bvi = create_bvi
+    with pytest.raises(NotImplementedError):
+        bvi.importance(None, None)
+
+
+def test_fit_importance_error(create_bvi):
+    """Test that calling fit_importance() throws a NotImplementedError"""
+    bvi = create_bvi
+    with pytest.raises(NotImplementedError):
+        bvi.fit_importance(None, None)
+
+
 def test_selection_k_best(set_100_variable_sorted):
     """Test selection of the k_best"""
     vi = set_100_variable_sorted
