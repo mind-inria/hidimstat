@@ -37,44 +37,37 @@ PDP (:footcite:t:`friedman2001pdp`).
 Using PDP with Hidimstat
 ------------------------
 
-To illustrate PDP, we generate two strongly correlated features
-:math:`X_1` and :math:`X_2`, where the target depends only on :math:`X_1`
-(:math:`y = X_1^2 + \varepsilon`). A random forest is trained on this
-data, and we look at the PDP of the second feature, :math:`X_2`::
+To illustrate PDP, we generate two independent features :math:`X_1` and
+:math:`X_2`, and a target that depends on both:
+:math:`y = X_1^2 + X_2 + \varepsilon`. A random forest is trained on this
+data, and we look at the PDP of the first feature, :math:`X_1`:
 
-    >>> import numpy as np
-    >>> import pandas as pd
-    >>> from sklearn.ensemble import RandomForestRegressor
-    >>> from sklearn.model_selection import train_test_split
-    >>> from hidimstat.visualization import PDP
+.. plot::
+    :context: close-figs
 
-    >>> generator = np.random.default_rng(92)
-    >>> X1 = generator.uniform(-1, 1, 5000)
-    >>> X2 = X1 + generator.normal(0, 0.1, 5000)  # strongly correlated with X1
-    >>> y = X1**2 + generator.normal(0, 0.05, 200)
-    >>> X = pd.DataFrame({"X1": X1, "X2": X2})
+    import numpy as np
+    import pandas as pd
+    from sklearn.ensemble import RandomForestRegressor
+    from sklearn.model_selection import train_test_split
+    from hidimstat.visualization import PDP
 
-    >>> X_train, X_test, y_train, y_test = train_test_split(
-    ...     X, y, test_size=0.3, random_state=92
-    ... )
-    >>> model = RandomForestRegressor(max_features="sqrt", random_state=92)
-    >>> model = model.fit(X_train, y_train)
+    generator = np.random.default_rng(42)
+    X = pd.DataFrame(generator.uniform(-1, 1, (200, 2)), columns=["X1", "X2"])
+    y = X["X1"] ** 2 + X["X2"] + generator.normal(0, 0.1, 200)
 
-    >>> pdp = PDP(model, feature_names=X.columns)
-    >>> pdp_axes = pdp.plot(X_test.to_numpy(), features=1)
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=42
+    )
+    model = RandomForestRegressor(random_state=42).fit(X_train, y_train)
 
-.. figure:: /generated/gallery/examples/images/sphx_glr_plot_comparison_pdp_ale_002.png
-    :width: 80%
-    :align: center
+    pdp = PDP(model, feature_names=X.columns)
+    pdp_axes = pdp.plot(X_test.to_numpy(), features=0)
 
-    The PDP is displayed in the center, while the top strip displays
-    the marginal distribution of :math:`X_2`
-
-Since :math:`y` does not depend directly on :math:`X_2`, an ideal
-interpretation should be a flat line. However, the PDP displays a pronounced
-U-shaped curve for :math:`X_2`. The plotted curve covers the full range of values
-for the feature. However, the PDP may be unreliable in low-density regions,
-which is why the library also plots the marginal distribution on top.
+The PDP recovers the quadratic effect of :math:`X_1`: the curve is a parabola,
+as expected. Since the features are independent, averaging over the other
+feature does not create unrealistic samples, and the PDP can be read as the
+effect of :math:`X_1` on the prediction. You can find :ref:`another example <plot_partial_dependency_plot.py>`
+in our Examples Gallery.
 
 
 Limitations of PDP
@@ -89,11 +82,14 @@ When this does not hold, two problems arise:
   100 :math:`\mathrm{m}^2` apartment with 10 bedrooms). The model is then
   evaluated in regions of the feature space where it has seen no training data,
   and its predictions there are unreliable.
-* **Mixed effects**: In our example, the model has learned that :math:`X_2`
-  is a proxy of :math:`X_1`, so the PDP of :math:`X_2` is U-shaped. An analysis
-  could wrongly conclude that :math:`X_2` directly drives the target. The
-  resulting curve mixes the effect of the feature with that of its correlated
-  neighbors and with out-of-distribution artifacts.
+* **Mixed effects**: When :math:`X^j` is correlated with other features, the
+  model may use it as a proxy for them. An analysis could wrongly conclude
+  that :math:`X_2` directly drives the target. The resulting curve mixes the
+  effect of the feature with that of its correlated neighbors and with
+  out-of-distribution artifacts.
+* **Reliability**: The PDP may be unreliable in low-density regions, which is
+  why the library also plots the marginal distribution of the feature in a
+  strip on top of the PDP curve.
 
 Averaging also hides heterogeneity: opposite effects across samples can
 cancel out and yield a misleadingly flat PDP.
@@ -147,32 +143,43 @@ centered: it shows the effect relative to the average prediction.
 Using ALE with Hidimstat
 ------------------------
 
-Using the model trained above, we compute the ALE of :math:`X_2`::
+To illustrate ALE, we generate two strongly correlated features
+:math:`X_1` and :math:`X_2`, where the target depends only on :math:`X_1`
+(:math:`y = X_1^2 + \varepsilon`):
 
-    >>> from hidimstat.visualization import ALE
+.. plot::
+    :context: close-figs
 
-    >>> ale = ALE(model, feature_names=X.columns)
-    >>> ale_axes = ale.plot(
-    ...     X_test, features=1, grid_resolution=100, confidence_level=0
-    ... )
+    from hidimstat.visualization import ALE
 
-.. figure:: /generated/gallery/examples/images/sphx_glr_plot_comparison_pdp_ale_003.png
-    :width: 80%
-    :align: center
+    X1 = generator.uniform(-1, 1, 200)
+    X2 = X1 + generator.normal(0, 0.1, 200)  # strongly correlated with X1
+    y = X1**2 + generator.normal(0, 0.05, 200)
+    X = pd.DataFrame({"X1": X1, "X2": X2})
 
-    The ALE is displayed in the center, and the top strip displays
-    the marginal distribution of :math:`X_2`
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.3, random_state=42
+    )
+    model = RandomForestRegressor(max_features="sqrt", random_state=42)
+    model = model.fit(X_train, y_train)
+
+    ale = ALE(model, feature_names=X.columns)
+    ale_axes = ale.plot(
+        X_test, features=1, grid_resolution=100, confidence_level=0
+    )
 
 Here, ``grid_resolution`` controls the number of bins :math:`K`, and
 ``confidence_level`` the level of the confidence band.
-In contrast to the PDP, the ALE of :math:`X_2` is almost flat around zero: it
+Since :math:`y` does not depend directly on :math:`X_2`,
+the ALE of :math:`X_2` is almost flat around zero: it
 isolates the direct contribution of :math:`X_2` by blocking the effect of
 :math:`X_1`. Note that ALE curves are centered, so their vertical scale differs
-from the PDP by the mean prediction. To compare both curves on the same scale,
-shift one of the y-axes by this value. Local effects are estimated in regions
+from the PDP by the mean prediction. Local effects are estimated in regions
 that depend on the data, so the ALE of a feature in sparsely populated
 regions of the space should be interpreted with caution, which is why the
-marginal distribution is also plotted for ALE.
+marginal distribution is also plotted for ALE. You can find
+a :ref:`comparison of PDP and ALE <plot_comparison_pdp_ale.py>` in our
+Examples Gallery.
 
 
 Limitations of ALE
@@ -190,9 +197,6 @@ ALE is more robust to correlated features, but it has its own limitations:
   PDP is more natural in this case as it simply evaluates each category.
 * **Binning sensitivity**: Results depend on the number of bins. Too few bins
   smooth out the effect, while too many leave sparse bins with noisy estimates.
-
-You can see the :ref:`full example <sphx_glr_auto_examples_plot_comparison_pdp_ale.py>`
-in the Examples Gallery.
 
 References
 ----------
