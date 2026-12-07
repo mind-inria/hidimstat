@@ -111,6 +111,10 @@ class ModelXKnockoff(BaseVariableImportance):
 
     Attributes
     ----------
+    estimator_ : sklearn compatible estimator.
+        Fitted attribute `estimator`.
+    estimators_ : list of estimators
+        List of fitted estimators on the concatenated design matrices for each repeat.
     importances_ : ndarray, shape (n_repeats, n_features)
         Knockoff statistics :math:`W_j` for each original feature across repetitions.
 
@@ -127,15 +131,35 @@ class ModelXKnockoff(BaseVariableImportance):
         Aggregated p-values (when using p-value aggregation).
     aggregated_eval_ : ndarray or None
         Aggregated e-values (when using e-value aggregation).
-    estimators_ : list of estimators
-        List of fitted estimators on the concatenated design matrices for each repeat.
-    n_features_ : int
+    n_features : int
+        Number of features on chich the model was fitted.
+
+        .. deprecated:: 0.5.0
+        Duplicate attribute will be removed in 0.6.0. Please use `n_features_in` instead.
+    n_features_in_ : int
         Number of features on which the model was fitted.
+    ko_generator_: hidimstat.samplers.GaussianKnockoff
+        Knockoff generator.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the clustering and variable importance method on the data.
+
+    importance(X, y)
+        Compute feature importance from the underlying variable importance method.
+        Then map the importance scores from cluster level back to feature level.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
 
     Notes
     -----
-    Use the model_x_knockoff function for a functional interface that wraps this
-    class. The class focuses on generator fitting, repeated knockoff sampling,
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
+    This class focuses on generator fitting, repeated knockoff sampling,
     computing statistics and performing FDR-based selection.
     """
 
@@ -210,6 +234,13 @@ class ModelXKnockoff(BaseVariableImportance):
         n_jobs = min(self.n_jobs, self.n_repeats)
 
         rng = check_random_state(self.random_state)
+
+        warnings.warn(
+            "Attribute `n_features_` is deprecated and will be removed"
+            "in v0.6.0. Please use `n_features_in_` instead.",
+            stacklevel=2,
+        )
+
         X_ = StandardScaler().fit_transform(X) if self.centered else X
 
         if self.ko_generator is None:

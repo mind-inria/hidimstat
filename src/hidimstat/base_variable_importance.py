@@ -57,6 +57,11 @@ class BaseVariableImportance(BaseEstimator):
 
     plot_importance(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs)
         Plot feature importances as a horizontal bar plot.
+
+    Notes
+    -----
+    This class is abstract. Subclasses must implement the ``fit`` and
+    ``importance`` methods to define how importance scores are computed.
     """
 
     def __init__(self):

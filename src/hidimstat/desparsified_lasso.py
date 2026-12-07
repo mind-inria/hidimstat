@@ -95,6 +95,8 @@ class DesparsifiedLasso(BaseVariableImportance):
 
     Attributes
     ----------
+    estimator_: LassoCV or MultiTaskLassoCV instance
+        Fitted attribute `estimator`.
     importances_ : ndarray of shape (n_features,)
         Debiased coefficient estimates for each feature.
     pvalues_ : ndarray of shape (n_features,)
@@ -109,6 +111,27 @@ class DesparsifiedLasso(BaseVariableImportance):
         Lower confidence bounds.
     confidence_bound_max_ : ndarray of shape (n_features)
         Upper confidence bounds.
+    n_samples_: int
+        Number of samples used to fit `estimator`.
+    n_features_in_: int
+        Number of features used to fit `estimator`.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(
@@ -373,6 +396,7 @@ class DesparsifiedLasso(BaseVariableImportance):
         # confidence intervals
         self.precision_diagonal_ = precision_diagonal * dof_factor**2
 
+        # TODO: change this. model_x_ is never fitted, it's the list_model_x[i].
         self.model_x_ = model_x
 
         return self

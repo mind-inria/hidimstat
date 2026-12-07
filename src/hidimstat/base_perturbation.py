@@ -74,10 +74,24 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
     pvalues_ : ndarray of shape (n_groups,)
         P-values for importance scores.
 
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
     Notes
     -----
     This class is abstract. Subclasses must implement the `_permutation` method
     to define how feature groups are perturbed.
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(
@@ -356,6 +370,18 @@ class BasePerturbationCV(BaseVariableImportance):
     test_train_frac_ : float
         Fraction of test samples over train samples in each fold. Approximated as
         1 / (n_splits - 1).
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
     """
 
     def __init__(

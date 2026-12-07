@@ -125,6 +125,32 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
     n_jobs : int, default=1
         The number of parallel jobs to run for computing the SAGE values.
 
+    Attributes
+    ----------
+    importances_ : array-like of shape (n_features,), default=None
+        The computed importance scores for each feature.
+    pvalues_ : array-like of shape (n_features,), default=None
+        The computed p-values for each feature.
+    n_feature_groups_ : int
+        Number of feature groups.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     Notes
     -----
     .. versionadded:: 0.4.0
