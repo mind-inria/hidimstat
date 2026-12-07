@@ -649,7 +649,9 @@ class D0CRT(BaseVariableImportance):
         y : array-like of shape (n_samples,)
             Target values.
         cv : None or int, optional (default=None)
-            Not used. Included for compatibility. A warning will be issued if provided.
+            Not used.
+
+            .. deprecated:: 0.5.0
 
         Returns
         -------
@@ -663,7 +665,11 @@ class D0CRT(BaseVariableImportance):
         See fit() and importance() for details on the underlying computations.
         """
         if cv is not None:
-            warnings.warn("cv won't be used", stacklevel=find_stack_level())
+            warnings.warn(
+                "'cv' argument is deprecated and will be removed in v0.6.0.",
+                DeprecationWarning,
+                stacklevel=find_stack_level(),
+            )
         self.fit(X, y)
         return self.importance(X, y)
 
