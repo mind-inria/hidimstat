@@ -548,7 +548,7 @@ def test_exception_not_fitted(generate_classif_data):
         _, _ = d0crt.importance(X, y)
 
 
-def test_warning_not_used_parameters(generate_classif_data):
+def test_cv_deprecation_warning(generate_classif_data):
     """Test if an exception is raised when the method is not fitted"""
     X, y = generate_classif_data
     d0crt = D0CRT(
@@ -561,7 +561,10 @@ def test_warning_not_used_parameters(generate_classif_data):
     d0crt.fit(X, y)
     cv = KFold(n_splits=5, shuffle=True, random_state=0)
 
-    with pytest.warns(UserWarning, match="cv won't be used"):
+    with pytest.warns(
+        DeprecationWarning,
+        match=r"'cv' argument is deprecated and will be removed in v0.6.0",
+    ):
         _ = d0crt.fit_importance(X, y, cv=cv)
 
 
