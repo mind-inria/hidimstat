@@ -54,7 +54,7 @@ class ConditionalSampler:
         data_type: str = "auto",
         categorical_max_cardinality=10,
     ):
-        """
+        r"""
         Class use to sample from the conditional distribution $p(X^j | X^{-j})$.
 
         Parameters
@@ -71,6 +71,28 @@ class ConditionalSampler:
         categorical_max_cardinality : int, default=10
             The maximum cardinality of a variable to be considered as categorical
             when `data_type` is "auto".
+
+        Attributes
+        ----------
+        data_type_ : str, default="auto"
+            The variable type, either "continuous" or "categorical".
+        multioutput_ : bool
+            Indicates whether the output is multidimensional.
+
+        Methods
+        -------
+        clone(self)
+            Copy current instance and return a new one with the same attribute values.
+        fit(X, y)
+            Fit the model that estimates $\mathbb{E}[y | X]$.
+        sample(X, y, n_samples=1, random_state=None)
+            Sample from the conditional distribution $p(X^j | X^{-j})$.
+        feature_predictability(X, y)
+            Computes how well $X^j$ is predicted from $X^{-j}$.
+            For continuous data, the coefficient of determination $R^2$ is used.
+            For categorical data, the ROC-AUC is computed.
+            For a group of variables, the scores are averaged uniformly
+            over the columns.
 
         """
         self.data_type = data_type
