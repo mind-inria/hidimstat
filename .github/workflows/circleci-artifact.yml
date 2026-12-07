@@ -19,7 +19,7 @@ jobs:
         name: Run CircleCI artifacts redirector
         steps:
         -   name: GitHub Action step
-            uses: scientific-python/circleci-artifacts-redirector-action@da59f11a927f98f59dbe4f386aa044a5de38944b
+            uses: scientific-python/circleci-artifacts-redirector-action@bae721cfad00e39233dc4e6c5c264766e8171c62
             with:
                 repo-token: ${{ secrets.GITHUB_TOKEN }}
                 artifact-path: 0/dev/index.html
@@ -33,7 +33,7 @@ jobs:
         name: Run CircleCI artifacts reports
         steps:
         -   name: GitHub Action step
-            uses: scientific-python/circleci-artifacts-redirector-action@da59f11a927f98f59dbe4f386aa044a5de38944b
+            uses: scientific-python/circleci-artifacts-redirector-action@bae721cfad00e39233dc4e6c5c264766e8171c62
             with:
                 repo-token: ${{ secrets.GITHUB_TOKEN }}
                 artifact-path: 0/documentation/test_reports/index.html
