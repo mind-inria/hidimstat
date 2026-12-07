@@ -291,7 +291,7 @@ class BaseVariableImportance(BaseEstimator):
         ValueError
             If ``importances_`` haven't been computed yet
         hidimstat.InternalError
-            If ``pvalues_`` are missing or fdr_control is invalid
+            If ``pvalues_`` are missing or ``fdr_control`` is invalid
         """
         self._check_importance()
         if self.pvalues_ is None:
