@@ -148,12 +148,11 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
 
     Notes
     -----
+
+    .. versionadded:: 0.4.0
+
     For all feature selection methods, please check the documentation of
     `hidimstat.BaseVariableImportance`.
-
-    Notes
-    -----
-    .. versionadded:: 0.4.0
     """
 
     def __init__(

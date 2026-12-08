@@ -82,16 +82,15 @@ class LOCI(BasePerturbation):
 
     Notes
     -----
+
+    .. versionadded:: 0.4.0
+
     For all feature selection methods, please check the documentation of
     `hidimstat.BaseVariableImportance`.
 
     References
     ----------
     .. footbibliography::
-
-    Notes
-    -----
-    .. versionadded:: 0.4.0
     """
 
     def __init__(
