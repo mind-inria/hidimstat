@@ -4,8 +4,7 @@ import warnings
 from sklearn.base import BaseEstimator, TransformerMixin, clone
 from sklearn.model_selection import StratifiedKFold
 
-from hidimstat._utils.feature_selection import generic_selection
-from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
+from hidimstat.base_perturbation import BasePerturbation
 from hidimstat.base_variable_importance import BaseVariableImportance
 
 
@@ -115,16 +114,9 @@ class SelectTopK(SelectorMixin, BaseEstimator):
         self.k_best = k_best
 
     def transform(self, X):
-        if isinstance(self.estimator_, BasePerturbationCV):
-            # importance shape is gonna be (n_feature_groups, n_folds)
-            self.selected_ = generic_selection(
-                self.estimator_.importances_.mean(axis=1),
-                k_best=self.k_best,
-            )
-        else:
-            self.selected_ = self.estimator_.importance_selection(
-                k_best=self.k_best
-            )
+        self.selected_ = self.estimator_.importance_selection(
+            k_best=self.k_best
+        )
 
         return X[:, self.selected_]
 
