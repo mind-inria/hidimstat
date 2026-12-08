@@ -1,7 +1,11 @@
 import inspect
 
+import numpy as np
 import pytest
-from sklearn.base import BaseEstimator
+from sklearn.base import BaseEstimator, check_is_fitted
+from sklearn.exceptions import NotFittedError
+from sklearn.linear_model import LassoCV
+from sklearn.model_selection import KFold
 
 from hidimstat import PFI, PFICV
 from hidimstat.feature_selection.selector import SelectorMixin
@@ -52,3 +56,24 @@ def test_estimator_parameter():
 
         for name in pfi_init_params:
             assert pfi_init_params[name] == pficv_init_params[name]
+
+
+def test_estimator_cloning_in_fitting():
+    """Test that estimator attribute is cloned during fitting."""
+    pficv = PFICV(
+        estimators=LassoCV(),
+        cv=KFold(),
+    )
+    selector = SelectorMixin(estimator=pficv)
+    selector.fit(
+        X=np.zeros((10, 2)),
+        y=np.zeros(
+            10,
+        ),
+    )
+
+    assert hasattr(selector, "estimator_")
+    check_is_fitted(selector.estimator_)
+
+    with pytest.raises(NotFittedError):
+        check_is_fitted(selector.estimator)

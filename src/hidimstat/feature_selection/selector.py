@@ -1,7 +1,7 @@
 import inspect
 import warnings
 
-from sklearn.base import BaseEstimator, TransformerMixin
+from sklearn.base import BaseEstimator, TransformerMixin, clone
 from sklearn.model_selection import StratifiedKFold
 
 from hidimstat._utils.feature_selection import generic_selection
@@ -21,12 +21,24 @@ class SelectorMixin(TransformerMixin):
 
     Parameters
     ----------
-    estimator: variable importance estimator
+    estimator: hidimstat-compatible variable importance estimator
         The estimator that will be used to perform feature selection. Must derive from
         hidimstat.BaseVariableImportance. For perturbation-based estimators, such as
         PFI / CFI / LOCI / LOCO, please use the cross-validated alternative (PFICV etc.)
         for a proper feature importance estimation. Automatic fallback to the cross-validated
         alternative is executed with a warning.
+
+    Attributes
+    ----------
+    estimator_: hidimstat-compatible variable importance estimator
+        The fitted instance of `estimator` attribute.
+
+    Methods
+    -------
+    fit(X, y)
+        Fits estimator on input data.
+    transform(X, y)
+        Perform feature selection on input data from fitted estimator.
 
     Raises
     ------
@@ -69,7 +81,8 @@ class SelectorMixin(TransformerMixin):
 
     def fit(self, X, y):
         self._check_fit_parameters()
-        self.estimator.fit_importance(X, y)
+        self.estimator_ = clone(self.estimator)
+        self.estimator_.fit_importance(X, y)
         return self
 
 
@@ -102,14 +115,14 @@ class SelectTopK(SelectorMixin, BaseEstimator):
         self.k_best = k_best
 
     def transform(self, X):
-        if isinstance(self.estimator, BasePerturbationCV):
+        if isinstance(self.estimator_, BasePerturbationCV):
             # importance shape is gonna be (n_feature_groups, n_folds)
             self.selected_ = generic_selection(
-                self.estimator.importances_.mean(axis=1),
+                self.estimator_.importances_.mean(axis=1),
                 k_best=self.k_best,
             )
         else:
-            self.selected_ = self.estimator.importance_selection(
+            self.selected_ = self.estimator_.importance_selection(
                 k_best=self.k_best
             )
 
@@ -168,7 +181,7 @@ class PValueSelect(SelectorMixin, BaseEstimator):
         self.alternative_hypothesis = alternative_hypothesis
 
     def transform(self, X):
-        self.selected_ = self.estimator.pvalue_selection(
+        self.selected_ = self.estimator_.pvalue_selection(
             k_lowest=self.k_lowest,
             percentile=self.percentile,
             threshold_max=self.threshold_max,
@@ -232,7 +245,7 @@ class FDRSelect(SelectorMixin, BaseEstimator):
         self.alternative_hypothesis = alternative_hypothesis
 
     def transform(self, X):
-        self.selected_ = self.estimator.fdr_selection(
+        self.selected_ = self.estimator_.fdr_selection(
             fdr=self.fdr,
             fdr_control=self.fdr_control,
             reshaping_function=self.reshaping_function,
@@ -293,7 +306,7 @@ class FWERSelect(SelectorMixin, BaseEstimator):
         self.alternative_hypothesis = alternative_hypothesis
 
     def transform(self, X):
-        self.selected_ = self.estimator.fwer_selection(
+        self.selected_ = self.estimator_.fwer_selection(
             fwer=self.fwer,
             n_tests=self.n_tests,
             procedure=self.procedure,
