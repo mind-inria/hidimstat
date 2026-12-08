@@ -252,7 +252,7 @@ class FDRSelect(SelectorMixin, BaseEstimator):
             two_tailed_test=self.two_tailed_test,
         )
 
-        return X[:, self.selected_]
+        return X[:, self.selected_ != 0]
 
 
 class FWERSelect(SelectorMixin, BaseEstimator):
@@ -313,4 +313,4 @@ class FWERSelect(SelectorMixin, BaseEstimator):
             two_tailed_test=self.two_tailed_test,
         )
 
-        return X[:, self.selected_]
+        return X[:, self.selected_ != 0]
