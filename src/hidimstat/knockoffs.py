@@ -135,7 +135,7 @@ class ModelXKnockoff(BaseVariableImportance):
         Number of features on chich the model was fitted.
 
         .. deprecated:: 0.5.0
-        Duplicate attribute will be removed in 0.6.0. Please use `n_features_in` instead.
+            Duplicate attribute will be removed in 0.6.0. Please use `n_features_in` instead.
     n_features_in_ : int
         Number of features on which the model was fitted.
     ko_generator_: hidimstat.samplers.GaussianKnockoff
