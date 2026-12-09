@@ -101,6 +101,7 @@ def test_estimator_cloning_in_fitting():
     ids=["topk", "pvalue", "fdr", "fwer"],
 )
 def test_selector_selection(data_generator, test_selector):
+    """Testing feature selection on noisy data."""
     X, y, important_features = data_generator
     X_train, X_test, y_train, _ = train_test_split(X, y, random_state=0)
 
