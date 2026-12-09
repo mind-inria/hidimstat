@@ -101,7 +101,7 @@ from torch.optim import Adam
 
 net = NeuralNetClassifier(
     MNISTCNN,
-    max_epochs=20,
+    max_epochs=10,
     lr=1e-3,
     batch_size=64,
     optimizer=Adam,
