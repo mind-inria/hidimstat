@@ -514,26 +514,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         self.pvalues_ = two_sided_pval
         return self.importances_
 
-    def fit_importance(self, X, y):
-        """
-        Fit and compute variable importance in one step.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data matrix.
-        y : array-like of shape (n_samples,) or (n_samples, n_task)
-            Target values. For single task, y should be 1D or (n_samples, 1).
-            For multi-task, y should be (n_samples, n_task).
-
-        Returns
-        -------
-        importances_ : ndarray of shape (n_features,) or (n_features, n_task)
-            Desparsified lasso coefficient estimates.
-        """
-        self.fit(X, y)
-        return self.importance()
-
     def fdr_selection(
         self,
         fdr,

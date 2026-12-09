@@ -302,32 +302,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
             )
         return self.importances_
 
-    def fit_importance(self, X, y):
-        """
-        Fits the model to the data and computes feature importance scores.
-        Convenience method that combines fit() and importance() into a single call.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        Returns
-        -------
-        importances_ : ndarray of shape (n_groups,)
-            The calculated importance scores for each feature group.
-            Higher values indicate greater importance.
-
-        Notes
-        -----
-        This method first calls fit() to identify feature groups, then calls
-        importance() to compute the importance scores for each group.
-        """
-        self.fit(X, y)
-        return self.importance(X, y)
-
     def _check_importance(self):
         """
         Checks if the score has been computed.
@@ -554,12 +528,6 @@ class BasePerturbationCV(BaseVariableImportance):
         self.pvalues_ = statistical_test(self.importances_).pvalue
 
         return self.importances_
-
-    def fit_importance(self, X, y):
-        """
-        Fit the model to the data and computes feature importance scores."""
-        self.fit(X, y)
-        return self.importance(X, y)
 
     def __sklearn_is_fitted__(self) -> bool:
         return hasattr(self, "estimators_")
