@@ -76,7 +76,7 @@ class ConditionalSampler:
         ----------
         data_type_ : str, default="auto"
             The variable type, either "continuous" or "categorical".
-        multioutput_ : bool
+        multi_output_ : bool
             Indicates whether the output is multidimensional.
 
         Methods
