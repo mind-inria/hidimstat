@@ -293,40 +293,6 @@ class ModelXKnockoff(BaseVariableImportance):
         )
         return self.importances_
 
-    def fit_importance(self, X, y):
-        """
-        Fits the model to the data and computes feature importance.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data matrix where n_samples is the number of samples and
-            n_features is the number of features.
-        y : array-like of shape (n_samples,)
-            The target values.
-        cv : None or cross-validation generator, default=None
-            Cross-validation parameter. Not used in this method.
-            A warning will be issued if provided.
-
-        Returns
-        -------
-        importances_ : ndarray of shape (n_repeats, n_features)
-            Knockoff statistics :math:`W_j` for each original feature across repetitions.
-
-        Notes
-        -----
-        This method combines the fit and importance computation steps.
-        It first fits the generator to X and then computes importance scores
-        by comparing observed test statistics against permuted ones.
-
-        See Also
-        --------
-        fit : Method for fitting the generator only
-        importance : Method for computing importance scores only
-        """
-        self.fit(X, y)
-        return self.importance()
-
     def fdr_selection(
         self,
         fdr,

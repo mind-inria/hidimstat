@@ -122,26 +122,6 @@ class ClusterImportance(BaseVariableImportance):
         )
         return self.importances_
 
-    def fit_importance(self, X, y):
-        """
-        Fit the model and compute feature importance.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            Input data matrix.
-        y : ndarray, shape (n_samples,) or (n_samples, n_tasks)
-            Target variable(s).
-
-        Returns
-        -------
-        importances_ : ndarray, shape (n_features,) or (n_features, n_tasks)
-            Estimated importance values at feature level.
-        """
-        self.fit(X, y)
-        self.importance(X, y)
-        return self.importances_
-
     @staticmethod
     def _ungroup_importance(importance, n_features, ward):
         """
