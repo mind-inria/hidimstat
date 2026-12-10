@@ -554,6 +554,11 @@ class ALE:
     feature_names : list of str, optional
         Names of the features. If None, X0, X1, ... will be used.
 
+    Methods
+    -------
+    plot(X, features, feature_type="auto", method="predict", grid_resolution="auto", percentiles=(5, 95), confidence_level=0.95, n_bootstraps=20, n_jobs=1, random_state=None, cmap="viridis", **kwargs)
+        Compute and display the ALE plot for one or two features.
+
     Notes
     -----
 
