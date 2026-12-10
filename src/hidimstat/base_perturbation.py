@@ -427,7 +427,7 @@ class BasePerturbationCV(BaseVariableImportance):
         """
         if estimators is None:
             raise ValueError(
-                "'estimator' must be a valid sklearn compartible estimator or "
+                "'estimator' must be a valid sklearn compatible estimator or "
                 "a list of fitted sklearn estimators (one per fold)."
             )
         elif isinstance(estimators, list):
@@ -476,7 +476,7 @@ class BasePerturbationCV(BaseVariableImportance):
         """
         if self.estimators is None:
             raise ValueError(
-                "'estimator' must be a valid sklearn compartible estimator."
+                "'estimator' must be a valid sklearn compatible estimator."
             )
 
         if self.cv is None:
