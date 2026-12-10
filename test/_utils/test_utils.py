@@ -17,6 +17,7 @@ from sklearn.metrics import (
 )
 
 from hidimstat._utils.utils import (
+    SKLEARN_LT_1_10,
     _get_fitted_attributes,
     _one_level_deeper,
     check_loss_method_parameter,
@@ -110,7 +111,7 @@ def test_check_test_statistic_warning():
 
 def test_make_sklearn_estimator_penalty_l1_ratios_args(monkeypatch):
 
-    monkeypatch.setattr("hidimstat._utils.utils.SKLEARN_LT_1_9", True)
+    monkeypatch.setattr("hidimstat._utils.utils.SKLEARN_LT_1_9", False)
 
     for penalty, expected in zip(["l1", "l2"], [(1,), (0,)], strict=False):
         est = make_sklearn_estimator(
@@ -120,15 +121,20 @@ def test_make_sklearn_estimator_penalty_l1_ratios_args(monkeypatch):
 
         assert est.l1_ratios == expected
 
-    monkeypatch.setattr("hidimstat._utils.utils.SKLEARN_LT_1_9", False)
+    if SKLEARN_LT_1_10:
+        # "penalty" argument is deleted in 1.10
+        # test should only be run for sklearn < 1.10
+        monkeypatch.setattr("hidimstat._utils.utils.SKLEARN_LT_1_9", True)
 
-    for l1_ratio, expected in zip([(1,), (0,)], ["l1", "l2"], strict=False):
-        est = make_sklearn_estimator(
-            LogisticRegressionCV,
-            l1_ratios=l1_ratio,
-        )
+        for l1_ratio, expected in zip(
+            [(1,), (0,)], ["l1", "l2"], strict=False
+        ):
+            est = make_sklearn_estimator(
+                LogisticRegressionCV,
+                l1_ratios=l1_ratio,
+            )
 
-        assert est.penalty == expected
+            assert est.penalty == expected
 
 
 def test_make_sklearn_estimator_alphas_args(monkeypatch):
