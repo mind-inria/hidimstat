@@ -49,13 +49,48 @@ class LOCI(BasePerturbation):
         The number of jobs to run in parallel. Parallelization is done over the
         variables or groups of variables.
 
-    References
+    Attributes
     ----------
-    .. footbibliography::
+    estimator_ : sklearn-compatible estimator
+        The fitted estimator used for predictions.
+    feature_groups_ : dict
+        Mapping of feature groups identified during fit.
+    importances_ : ndarray (n_groups,)
+        Importance scores for each feature group.
+    score_reference_ : float
+        Score on original (non-perturbed) data.
+    score_ : dict
+        Score values for each permutation of each group.
+    pvalues_ : ndarray of shape (n_groups,)
+        P-values for importance scores.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    plot_feature_predictability(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs,)
+        Plot feature predictability computed by the conditional samplers as a
+        horizontal bar plot.
 
     Notes
     -----
+
     .. versionadded:: 0.4.0
+
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
+    References
+    ----------
+    .. footbibliography::
     """
 
     def __init__(
@@ -310,6 +345,23 @@ class LOCICV(BasePerturbationCV):
     test_train_frac_ : float
         Fraction of test samples over train samples in each fold. Approximated as
         1 / (n_splits - 1).
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(

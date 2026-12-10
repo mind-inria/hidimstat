@@ -23,7 +23,7 @@ def generic_selection(
 
     Parameters
     ----------
-    values : array-like of shape (n_features,)
+    values : array-like of shape (n_features,) or (n_features, n_split)
         Values to use for feature selection (e.g., importance scores or p-values)
     k_best : int, default=None
         Selects the top k features based on values.
@@ -56,22 +56,28 @@ def generic_selection(
             ]
         ]
     )
+
+    values_ = values.mean(axis=1) if values.ndim == 2 else values
+
+    if values.ndim > 2:
+        raise ValueError("Only `values` of dimension 1 or 2 are supported.")
+
     if n_criteria > 1:
         raise ValueError("Only support selection based on one criterion.")
     if k_best is not None:
-        return _k_best_selection(values=values, k_best=k_best)
+        return _k_best_selection(values=values_, k_best=k_best)
     elif k_lowest is not None:
-        return _k_lowest_selection(values=values, k_lowest=k_lowest)
+        return _k_lowest_selection(values=values_, k_lowest=k_lowest)
     elif percentile is not None:
-        return _percentile_selection(values=values, percentile=percentile)
+        return _percentile_selection(values=values_, percentile=percentile)
     elif threshold_max is not None:
-        mask_threshold_max = values < threshold_max
+        mask_threshold_max = values_ < threshold_max
         return mask_threshold_max
     elif threshold_min is not None:
-        mask_threshold_min = values > threshold_min
+        mask_threshold_min = values_ > threshold_min
         return mask_threshold_min
     else:
-        no_mask = np.ones_like(values, dtype=bool)
+        no_mask = np.ones_like(values_, dtype=bool)
         return no_mask
 
 

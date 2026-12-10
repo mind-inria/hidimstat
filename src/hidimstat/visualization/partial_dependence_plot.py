@@ -34,6 +34,11 @@ class PDP:
     feature_names : list of str, optional
         Names of the features. If None, X0, X1, ... will be used.
 
+    Methods
+    -------
+    plot(X, features, cmap="viridis", **kwargs)
+        Plot the Partial Dependence Plot for the specified feature (1D) or pair of
+        features (2D).
     """
 
     def __init__(self, estimator, feature_names=None):

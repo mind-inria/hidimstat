@@ -56,8 +56,24 @@ class EnsembleImportance(BaseVariableImportance):
     pvalues_ : ndarray, shape (n_features,)
         P-values for each feature.
 
+    Methods
+    -------
+    fit(X, y)
+        Fit multiple clustered inferences on random subsamples of the data.
+
+    importance(X, y)
+        Compute feature importance by aggregating results from multiple
+        clustered inferences.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
     Notes
     -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     .. versionadded:: 0.4.0
 
     References
@@ -88,7 +104,6 @@ class EnsembleImportance(BaseVariableImportance):
         self.gamma = gamma
         self.adaptive_aggregation = adaptive_aggregation
 
-        self.vim_ = None
         self.ensemble_vims_ = None
 
     def _check_fit_attributes(self):

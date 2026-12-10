@@ -108,8 +108,23 @@ class D0CRT(BaseVariableImportance):
     intercept_ : float or None
         Intercept of the fitted model, only used for logistic regression.
 
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
     Notes
     -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     When passing a LogisticRegression or LogisticRegressionCV estimator, the method
     automatically switches to the d0CRT-logit approach from
     :footcite:t:`nguyen2022conditional`. For any other estimator, the method uses the

@@ -517,3 +517,15 @@ def test_e_values_fdr_control_warning():
         match=r"For e-values, the fdr control needs to be 'ebh'. Coercing value to 'ebh'",
     ):
         mxko.fdr_selection(fdr=0.8, fdr_control="bhq", evalues=True)
+
+
+@pytest.mark.filterwarnings(r"error:Attribute `n_features_` is deprecated")
+def test_n_features_deprecation_warning():
+
+    mxko = ModelXKnockoff()
+    with pytest.raises(
+        UserWarning,
+        match=r"Attribute `n_features_` is deprecated and will be removed"
+        "in v0.6.0. Please use `n_features_in_` instead",
+    ):
+        mxko.fit(np.zeros((2, 2)), np.zeros((2,)))
