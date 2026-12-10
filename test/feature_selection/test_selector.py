@@ -1,10 +1,20 @@
 import inspect
 
+import numpy as np
 import pytest
-from sklearn.base import BaseEstimator
+from sklearn.base import BaseEstimator, check_is_fitted
+from sklearn.exceptions import NotFittedError
+from sklearn.linear_model import LassoCV, LinearRegression
+from sklearn.model_selection import KFold, train_test_split
 
-from hidimstat import PFI, PFICV
-from hidimstat.feature_selection.selector import SelectorMixin
+from hidimstat import CFICV, PFI, PFICV
+from hidimstat.feature_selection.selector import (
+    FDRSelect,
+    FWERSelect,
+    PValueSelect,
+    SelectorMixin,
+    SelectTopK,
+)
 
 
 def test_estimator_parameter():
@@ -52,3 +62,63 @@ def test_estimator_parameter():
 
         for name in pfi_init_params:
             assert pfi_init_params[name] == pficv_init_params[name]
+
+
+def test_estimator_cloning_in_fitting():
+    """Test that estimator attribute is cloned during fitting."""
+    pficv = PFICV(
+        estimators=LassoCV(),
+        cv=KFold(),
+    )
+    selector = SelectorMixin(estimator=pficv)
+    selector.fit(
+        X=np.zeros((10, 2)),
+        y=np.zeros(
+            10,
+        ),
+    )
+
+    assert hasattr(selector, "estimator_")
+    check_is_fitted(selector.estimator_)
+
+    with pytest.raises(NotFittedError):
+        check_is_fitted(selector.estimator)
+
+
+@pytest.mark.parametrize(
+    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
+    [(100, 5, None, 2, 0, 42, 1, 10, 0)],
+    ids=["basic data"],
+)
+@pytest.mark.parametrize(
+    "test_selector",
+    [
+        SelectTopK(estimator=None, k_best=2),
+        PValueSelect(estimator=None),
+        FDRSelect(estimator=None, fdr=0.2),
+        FWERSelect(estimator=None, fwer=0.2),
+    ],
+    ids=["topk", "pvalue", "fdr", "fwer"],
+)
+def test_selector_selection(data_generator, test_selector):
+    """Testing feature selection on noisy data."""
+    X, y, important_features = data_generator
+    X_train, X_test, y_train, _ = train_test_split(X, y, random_state=0)
+
+    regression_model = LinearRegression()
+    regression_model.fit(X_train, y_train)
+
+    cficv = CFICV(
+        estimators=regression_model,
+        cv=KFold(),
+        n_permutations=20,
+        scoring="mean_squared_error",
+        random_state=0,
+    )
+    selector = test_selector
+    selector.estimator = cficv
+    selector.fit(X_train, y_train)
+    transformed_X = selector.transform(X_test)
+
+    assert transformed_X.shape[1] == important_features.sum()
+    np.testing.assert_array_equal(selector.selected_, important_features)

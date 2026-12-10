@@ -40,6 +40,15 @@ def test_selection_generic_check_multiple_criteria(create_importances_pvalues):
         generic_selection(pvalues, k_best=5, k_lowest=5)
 
 
+def test_selection_generic_check_values_dimension(create_importances_pvalues):
+    """Test selection multiple criteria error"""
+    _importances, pvalues = create_importances_pvalues
+    with pytest.raises(
+        ValueError, match=r"Only `values` of dimension 1 or 2 are supported"
+    ):
+        generic_selection(pvalues[:, np.newaxis, np.newaxis], k_best=5)
+
+
 def test_selection_generic_check_k_best(create_importances_pvalues):
     """Test selection k_best wrong"""
     _importances, pvalues = create_importances_pvalues
