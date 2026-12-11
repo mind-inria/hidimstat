@@ -1,3 +1,13 @@
+Version 0.5.0
+-------------
+- https://github.com/bthirion
+- https://github.com/AngelReyero
+- https://github.com/jpaillard
+- https://github.com/Remi-Gau
+- https://github.com/GrituX
+- https://github.com/jeromedockes
+- https://github.com/rcap107
+
 Version 0.4.0
 -------------
 - https://github.com/bthirion
