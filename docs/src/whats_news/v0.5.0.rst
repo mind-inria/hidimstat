@@ -1,0 +1,79 @@
+================================
+Version 0.5.0
+================================
+
+..
+    Changelog entry format:
+
+    - :bdg-<color>:`Category` Description (:gh:`PR_NUMBER` by `Author`_).
+
+    Categories:
+      :bdg-success:`Feature`     new functionality
+      :bdg-danger:`Fix`          bug fixes
+      :bdg-primary:`Doc`         documentation, examples
+      :bdg-warning:`API`         API changes, deprecations
+      :bdg-secondary:`Maint`     CI, testing, maintenance, dependencies
+
+Changes
+-------
+
+- :bdg-secondary:`Maint` Fixed an issue with doc publication after a push on main (:gh:`745`, :gh:`749` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Fixed a math formatting issue in Total Sobol Index page (:gh:`747` by `Joseph Paillard`_).
+- :bdg-warning:`API` Allow unfitted estimators for CFI (:gh:`751` by `Joseph Paillard`_).
+- :bdg-success:`Feature` Add the holdout randomization test (HRT). As a side effect, ``nadeau_bengio_ttest`` loses its ``axis`` argument and now always reduces over the last axis (:gh:`754` by `Joseph Paillard`_).
+- :bdg-secondary:`Maint` Removed long and obscure zip on test parameters (:gh:`755` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Simplified the release guide and integrated it in the Dev doc (:gh:`757` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Replaced deterministic seed with rng fixture in tests (:gh:`759` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Reduced code repetition in tests with fixtures (:gh:`761` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Tests aren't run for draft PRs (:gh:`763` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Fixed null condition when checking for draft PR on main branch (:gh:`765` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Updated broken link in "Useful links for release" page of dev doc (:gh:`767` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Added missing tests for _utils/docstring.py (:gh:`773` by `Marc Hulcelle`_).
+- :bdg-danger:`Fix` LOCI now uses marginal probability in binary classification (:gh:`774` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Run tests on code snippets of documentation (:gh:`777` by `Rémi Gau`_).
+- :bdg-primary:`Doc` Completed page on statistical guarantees for variable selection in User guide (:gh:`780` by `Bertrand Thirion`_).
+- :bdg-primary:`Doc` Fixing formatting issues in examples (:gh:`781` by `Jérôme Dockès`_).
+- :bdg-primary:`Doc` Fixing a broken link in the readme (:gh:`784` by `Riccardo Cappuzzo`_).
+- :bdg-primary:`Doc` Completed page on LOCI in User guide (:gh:`792` by `Ángel Reyero Lobo`_).
+- :bdg-primary:`Doc` User guide style homogenization (:gh:`793` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Fixed flaky tests (desparsified lasso, cludl_temporal, encluvi_spatial) (:gh:`794` by `Bertrand Thirion`_).
+- :bdg-secondary:`Maint` Removed code for sklearn less than 1.6 (:gh:`796` by `Rémi Gau`_).
+- :bdg-warning:`API` Switched from features_groups to feature_groups (:gh:`797` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Transferred doc build to Github (:gh:`798` by `Rémi Gau`_).
+- :bdg-primary:`Doc` Added an example giving an overview of a feature importance analysis with ``hidimstat`` (:gh:`800` by `Joseph Paillard`_).
+- :bdg-warning:`API` Deprecated feature importance functions such as ``cfi_importance`` to be removed in v0.6 (:gh:`801` by `Marc Hulcelle`_).
+- :bdg-danger:`Fix` Removed unnecessary warning in ``fit_importance`` when (X, y) are passed to estimators that don't need it to compute importance scores (:gh:`804` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Automatically find the correct stacklevel for warnings (:gh:`805` by `Rémi Gau`_).
+- :bdg-warning:`API` Removed deprecated classes ``CluDL`` and ``EnCluDL`` (:gh:`807` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Added Tags to determine whether estimator needs data to compute importance scores (:gh:`810` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Increased test tolerance for test_desparsified_group_lasso (:gh:`811` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Deprecated ``method`` and ``loss`` parameters of classes to replace with sklearn compatible ``scoring`` (:gh:`814` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Re-orded class inheritance with ``GroupVariableImportanceMixin`` (:gh:`817` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Fixed doc citation for NB-ttest (:gh:`819` by `Joseph Paillard`_).
+- :bdg-success:`Feature` Added sklearn-compatible feature selectors (SelectTopK / PValueSelect / FDRSelect / FWERSelect) (:gh:`824` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Swapped ModelXKnockoffs importance dimensions for API consistencies (:gh:`826` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Moved parameter checks to ``fit()`` and ``importance()`` methods (:gh:`828` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Exposing fitted conditional samplers and adding a ``feature_predictability_`` attribute in CFI (:gh:`829` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Deleted custom ``_check_fit()`` method for more sklearn compliance (:gh:`834` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Added an onboarding document for new maintainers in dev doc (:gh:`838` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Added upper bound to pandas version due to sklearn incompatibility (:gh:`840` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Reworked landing page of hidimstat website (:gh:`841` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` introduced an example to interface TabICL with the library (:gh:`716` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` adding a PyTorch / Skorch example to the documentation (:gh:`664` by `Marc Hulcelle`_)
+- :bdg-secondary:`Maint` Reduced warnings in test suite (:gh:`847` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Moved link checks to its own Github Actions scheduled workflow (:gh:`848` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Merged all dev contribution instructions into CONTRIBUTING.rst (:gh:`850` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Removed duplicate doc files and moved everything to docs/src/dev (:gh:`852` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Fixed wrong namings of private and public functions (:gh:`854` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Fixed incoherences in utility functions' location (:gh:`854` by `Marc Hulcelle`_).
+- :bdg-warning:`API` PDP now displays marginal distribution of data instead of grid distribution in strip plots (:gh:`860` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Issue with orientation of boxplot in example (:gh:`862` by `Rémi Gau`_).
+- :bdg-secondary:`Maint` Fixing deployment of documentation on PR (:gh:`866` by `Rémi Gau`_).
+- :bdg-warning:`API` PDP and marginal distribution plots now share axes (:gh:`872` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Completed the Visualization section of the User Guide (:gh:`877` by `Marc Hulcelle`_).
+- :bdg-danger:`Fix` Fixed issue with pandas support in PDP and refactored the code (:gh:`878` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Added methods "fit()", "importance()", and "fit_importance()" to BaseVariableImportance (:gh:`882` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Completed docstrings for attributes and methods on entire library (:gh:`886` by `Marc Hulcelle`_).
+- :bdg-warning:`API` Increased sklearn compliance for Selectors on attributes set during fitting (:gh:`888` by `Marc Hulcelle`_).
+- :bdg-primary:`Doc` Completed page on using groups for feature selection in User Guide (:gh:`890` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` Fixed bugs in test suite due to new sklearn version 1.10 (:gh:`892` by `Marc Hulcelle`_).
