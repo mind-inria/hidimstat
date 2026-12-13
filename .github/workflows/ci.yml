@@ -53,8 +53,11 @@ jobs:
 
       - name: Get branch name
         id: get_branch_name
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          echo "BRANCH_NAME=${{ github.event.pull_request.head.ref || github.ref_name }}" >> $GITHUB_OUTPUT
+          echo "BRANCH_NAME=${HEAD_REF:-$REF_NAME}" >> $GITHUB_OUTPUT
       - name: Save PR metadata
         if: github.event_name == 'pull_request'
         env:
