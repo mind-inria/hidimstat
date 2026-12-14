@@ -14,7 +14,6 @@ from sklearn.base import check_is_fitted
 from tqdm import tqdm
 
 from hidimstat._utils.utils import (
-    check_loss_method_parameter,
     check_random_state,
     check_scoring,
     get_array_cols,
@@ -97,16 +96,6 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default="predict"
-        The method of the estimator to use for predictions.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=mean_squared_error
-        The loss function to use for computing the SAGE values.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     imputation : str, default="marginal"
         The imputation strategy to use for sampling the complement of the
         subset. Currently, only "marginal" is implemented.
@@ -159,8 +148,6 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
         self,
         estimator,
         scoring="mean_squared_error",
-        method=None,
-        loss=None,
         imputation="marginal",
         n_subsets=50,
         n_permutations=50,
@@ -172,8 +159,6 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
         BaseVariableImportance.__init__(self)
         self.estimator = estimator
         self.scoring = scoring
-        self.method = method
-        self.loss = loss
         self.imputation = imputation
         self.n_subsets = n_subsets
         self.n_permutations = n_permutations
@@ -208,10 +193,7 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
         check_is_fitted(self)
         rng = check_random_state(self.random_state)
         self._check_compatibility(X)
-        self.scoring = check_loss_method_parameter(
-            scoring=self.scoring, method=self.method, loss=self.loss
-        )
-        self.scoring = check_scoring(
+        self.scoring_ = check_scoring(
             estimator=self.estimator_, scoring=self.scoring
         )
 
@@ -246,7 +228,7 @@ class SAGE(GroupVariableImportanceMixin, BaseVariableImportance):
                 X,
                 y,
                 subset=self.subset_map_[subset_key],
-                scoring=self.scoring,
+                scoring=self.scoring_,
                 n_permutations=self.n_permutations,
                 imputation=self.imputation,
                 random_state=rng,

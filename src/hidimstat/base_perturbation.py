@@ -9,7 +9,6 @@ from sklearn.utils.validation import check_array, check_X_y
 from tqdm import tqdm
 
 from hidimstat._utils.utils import (
-    check_loss_method_parameter,
     check_random_state,
     check_scoring,
     check_statistical_test,
@@ -33,19 +32,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict", and
-        "predict_proba".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     n_permutations : int, default=50
         Number of permutations for each feature group.
     statistical_test : callable or str, default="nb-ttest"
@@ -98,8 +84,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         self,
         estimator=None,
         scoring=None,
-        method=None,
-        loss=None,
         n_permutations: int = 50,
         statistical_test="ttest",
         feature_groups=None,
@@ -110,8 +94,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         BaseVariableImportance.__init__(self)
         self.estimator = estimator
         self.scoring = scoring
-        self.method = method
-        self.loss = loss
 
         self.n_permutations = n_permutations
         self.statistical_test = statistical_test
@@ -215,7 +197,7 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
                 for X_perm_j in X_perm
             ]
         list_score = [
-            self.scoring(self.estimator_, X_group_perm, y)
+            self.scoring_(self.estimator_, X_group_perm, y)
             for X_group_perm in X_perm
         ]
         return list_score
@@ -238,7 +220,7 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         score: float
             The score of the underlying estimator on the data.
         """
-        return self.scoring(self.estimator_, X, y)
+        return self.scoring_(self.estimator_, X, y)
 
     def _compute_score_difference(self):
         """
@@ -285,10 +267,7 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         check_is_fitted(self)
         self._check_compatibility(X)
         statistical_test = check_statistical_test(self.statistical_test)
-        self.scoring = check_loss_method_parameter(
-            scoring=self.scoring, method=self.method, loss=self.loss
-        )
-        self.scoring = check_scoring(
+        self.scoring_ = check_scoring(
             estimator=self.estimator_, scoring=self.scoring
         )
         rng = check_random_state(self.random_state)
@@ -396,12 +375,6 @@ class BasePerturbationCV(BaseVariableImportance):
         self.statistical_test = statistical_test
         self.n_jobs = n_jobs
 
-    def _fit_single_split(self, estimator, X_train, y_train):
-        """
-        Fit the estimator on the training data for a single split.
-        """
-        raise NotImplementedError
-
     def _initial_fit(self, estimators, cv, X, y):
         """Initial fit of the sklearn estimators on each fold.
         If the estimators are already fitted, they are used as is. Otherwise,
@@ -469,6 +442,12 @@ class BasePerturbationCV(BaseVariableImportance):
                 )
             )
         return fitted_estimators
+
+    def _fit_single_split(self, estimator, X_train, y_train):
+        """
+        Fit the estimator on the training data for a single split.
+        """
+        raise NotImplementedError
 
     def fit(self, X, y):
         """
