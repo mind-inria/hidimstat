@@ -6,8 +6,8 @@ from joblib import Parallel, delayed
 from sklearn.base import BaseEstimator, clone
 from sklearn.linear_model import LogisticRegressionCV, RidgeCV
 
-from hidimstat._utils.docstring import _aggregate_docstring
-from hidimstat._utils.utils import _get_array_cols
+from hidimstat._utils.docstring import aggregate_docstring
+from hidimstat._utils.utils import get_array_cols
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 from hidimstat.samplers.conditional_sampling import ConditionalSampler
 
@@ -92,6 +92,27 @@ class CFI(BasePerturbation):
         computed at importance call.
 
         .. versionadded:: 0.5.0
+
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    plot_feature_predictability(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs,)
+        Plot feature predictability computed by the conditional samplers as a
+        horizontal bar plot.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
 
     References
     ----------
@@ -235,8 +256,8 @@ class CFI(BasePerturbation):
         Fit a single conditional sampler, for a single group of features.
         This method is parallelized.
         """
-        X_j = _get_array_cols(X, feature_groups_ids)
-        X_minus_j = _get_array_cols(X, feature_groups_ids, drop=True)
+        X_j = get_array_cols(X, feature_groups_ids)
+        X_minus_j = get_array_cols(X, feature_groups_ids, drop=True)
         sampler_ = conditional_sampler.clone()
         sampler_.fit(X_minus_j, X_j)
         return sampler_
@@ -245,8 +266,8 @@ class CFI(BasePerturbation):
         """Sample from the conditional distribution using a permutation of the
         residuals.
         """
-        X_j = _get_array_cols(X, self._feature_groups_ids_[features_group_id])
-        X_minus_j = _get_array_cols(
+        X_j = get_array_cols(X, self._feature_groups_ids_[features_group_id])
+        X_minus_j = get_array_cols(
             X, self._feature_groups_ids_[features_group_id], drop=True
         )
         return self.fitted_samplers_[features_group_id].sample(
@@ -262,8 +283,8 @@ class CFI(BasePerturbation):
         """
         Compute the predictability of one feature group from a single conditional sampler.
         """
-        X_j = _get_array_cols(X, features_group_ids)
-        X_minus_j = _get_array_cols(X, features_group_ids, drop=True)
+        X_j = get_array_cols(X, features_group_ids)
+        X_minus_j = get_array_cols(X, features_group_ids, drop=True)
         return conditional_sampler.feature_predictability(X_minus_j, X_j)
 
     def importance(self, X, y, feat_predictability=True):
@@ -436,7 +457,7 @@ def cfi_importance(
 
 
 # use the docstring of the class for the function
-cfi_importance.__doc__ = _aggregate_docstring(
+cfi_importance.__doc__ = aggregate_docstring(
     [
         CFI.__doc__,
         CFI.__init__.__doc__,
@@ -525,6 +546,23 @@ class CFICV(BasePerturbationCV):
     test_train_frac_ : float
         Fraction of test samples over train samples in each fold. Approximated as
         1 / (n_splits - 1).
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(

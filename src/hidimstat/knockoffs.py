@@ -9,7 +9,7 @@ from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
-from hidimstat._utils.docstring import _aggregate_docstring
+from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
     check_random_state,
     find_stack_level,
@@ -17,8 +17,7 @@ from hidimstat._utils.utils import (
 )
 from hidimstat.base_variable_importance import BaseVariableImportance
 from hidimstat.samplers import GaussianKnockoffs
-from hidimstat.statistical_tools.aggregation import quantile_aggregation
-from hidimstat.statistical_tools.multiple_testing import fdr_threshold
+from hidimstat.statistical_tools import fdr_threshold, quantile_aggregation
 
 
 def set_alpha_max_lasso_path(estimator, X_ko, n_features, y, n_alphas=20):
@@ -112,6 +111,10 @@ class ModelXKnockoff(BaseVariableImportance):
 
     Attributes
     ----------
+    estimator_ : sklearn compatible estimator.
+        Fitted attribute `estimator`.
+    estimators_ : list of estimators
+        List of fitted estimators on the concatenated design matrices for each repeat.
     importances_ : ndarray, shape (n_repeats, n_features)
         Knockoff statistics :math:`W_j` for each original feature across repetitions.
 
@@ -128,15 +131,35 @@ class ModelXKnockoff(BaseVariableImportance):
         Aggregated p-values (when using p-value aggregation).
     aggregated_eval_ : ndarray or None
         Aggregated e-values (when using e-value aggregation).
-    estimators_ : list of estimators
-        List of fitted estimators on the concatenated design matrices for each repeat.
-    n_features_ : int
+    n_features : int
+        Number of features on chich the model was fitted.
+
+        .. deprecated:: 0.5.0
+            Duplicate attribute will be removed in 0.6.0. Please use `n_features_in` instead.
+    n_features_in_ : int
         Number of features on which the model was fitted.
+    ko_generator_: hidimstat.samplers.GaussianKnockoff
+        Knockoff generator.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the clustering and variable importance method on the data.
+
+    importance(X, y)
+        Compute feature importance from the underlying variable importance method.
+        Then map the importance scores from cluster level back to feature level.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
 
     Notes
     -----
-    Use the model_x_knockoff function for a functional interface that wraps this
-    class. The class focuses on generator fitting, repeated knockoff sampling,
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
+    This class focuses on generator fitting, repeated knockoff sampling,
     computing statistics and performing FDR-based selection.
     """
 
@@ -211,6 +234,13 @@ class ModelXKnockoff(BaseVariableImportance):
         n_jobs = min(self.n_jobs, self.n_repeats)
 
         rng = check_random_state(self.random_state)
+
+        warnings.warn(
+            "Attribute `n_features_` is deprecated and will be removed"
+            "in v0.6.0. Please use `n_features_in_` instead.",
+            stacklevel=2,
+        )
+
         X_ = StandardScaler().fit_transform(X) if self.centered else X
 
         if self.ko_generator is None:
@@ -293,40 +323,6 @@ class ModelXKnockoff(BaseVariableImportance):
             ]
         )
         return self.importances_
-
-    def fit_importance(self, X, y):
-        """
-        Fits the model to the data and computes feature importance.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            The input data matrix where n_samples is the number of samples and
-            n_features is the number of features.
-        y : array-like of shape (n_samples,)
-            The target values.
-        cv : None or cross-validation generator, default=None
-            Cross-validation parameter. Not used in this method.
-            A warning will be issued if provided.
-
-        Returns
-        -------
-        importances_ : ndarray of shape (n_repeats, n_features)
-            Knockoff statistics :math:`W_j` for each original feature across repetitions.
-
-        Notes
-        -----
-        This method combines the fit and importance computation steps.
-        It first fits the generator to X and then computes importance scores
-        by comparing observed test statistics against permuted ones.
-
-        See Also
-        --------
-        fit : Method for fitting the generator only
-        importance : Method for computing importance scores only
-        """
-        self.fit(X, y)
-        return self.importance()
 
     def fdr_selection(
         self,
@@ -676,7 +672,7 @@ def model_x_knockoff_importance(
 
 
 # use the docstring of the class for the function
-model_x_knockoff_importance.__doc__ = _aggregate_docstring(
+model_x_knockoff_importance.__doc__ = aggregate_docstring(
     [
         ModelXKnockoff.__doc__,
         ModelXKnockoff.__init__.__doc__,

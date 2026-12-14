@@ -2,8 +2,8 @@
 Model Interpretation: PDP vs ALE
 ================================
 
-In this notebook, we compare **Partial Dependence Plots (PDP)** and
-**Accumulated Local Effects (ALE)**.
+In this notebook, we compare Partial Dependence Plots (PDP) and
+Accumulated Local Effects (ALE).
 
 The Problem with PDP
 ^^^^^^^^^^^^^^^^^^^^

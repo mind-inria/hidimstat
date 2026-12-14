@@ -64,47 +64,40 @@ only once all target modifications for the new version have been included on the
 
    - Move the ``CHANGELOG.rst`` in the directory ``docs/src/whats_news/``
      and rename it according to the target version `vX.Y.Z.rst`
+
      .. code::
 
         mv CHANGELOG.rst docs/whats_news/vX.Y.Z.rst
 
-   - Update symlink to latest version of the changelog:
-     .. code::
-
-        rm docs/src/whats_news/latest.rst``
-        cd docs/src/whats_news/; ln -s ./vX.Y.Z.rst ./latest.rst
-
    - Replace ``CHANGELOG.rst`` with an empty template of ``hidimstat\docs\tools\_templates\CHANGELOG.rst``
+
      .. code::
 
         cp docs\tools\_templates\CHANGELOG.rst .\CHANGELOG.rst
 
-   - Change the version in this template and commit the modification
+   - Change the version in this template
    - Create a new entry in ``docs\src\whats_news\whats_news.rst``
-   - Update the file ``CONTRIBUTORS.rst`` in the documentation
-     .. code::
-
-        cp docs\src\dev\CONTRIBUTORS.rst docs\src\whats_news\CONTRIBUTORS.rst
-
    - Update the file ``docs\tools\version.json`` which defines all the versions of the project.
      The first two elements indicate the development version and the last stable version.
      Write a new entry for the current version, update the last stable version, and the new dev version.
-   - Update symlink to stable version in the `github branches repo <https://github.com/hidimstat/hidimstat.github.io>`_
-     This update requires special authorization, so ask admins/main maintainers for edition authorization.
 
 4. Create a tag and branches associate with the release.
    Please be aware that once you create the tag, the tag head will be detached from the release branch.
    If you have to make changes after this, update the tag as described in Step 8.
+
    .. code::
 
     git commit --allow-empty-message -m 'release X.Y.Z'
+
     # minor release of the ongoing:
     git checkout -b release_X.Y.(Z+1) # Create a branch
     git tag X.Y.(Z+1) # Add a tag on the last commit with the name of the release
+
     #major release:
     git checkout -b release_X.(Y+1).0 # Create a branch on the last commit of main
     git rebase -i release_X.Y.Z # (optional) if you want to cherry pick some commits
     git tag X.(Y+1).0 # Add a tag to this branch
+
     #major revision
     git reset --hard (X+1).0.0` # Change main to major revion branch (with a force push)
     git push -f mind-inria/main` # force to update main (disable the rule Prevent Branch deletion)

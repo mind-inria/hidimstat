@@ -89,6 +89,8 @@ def test_pdp_plot_1d():
     return axes[0].figure
 
 
+# Generate image for this using the following command line:
+# pytest --mpl-generate-path=test/baseline_plots 'test/visualization/test_partial_dependence_plot.py::test_pdp_plot_2d'
 @pytest.mark.mpl_image_compare
 def test_pdp_plot_2d():
     """Test PDP plot function with two features."""

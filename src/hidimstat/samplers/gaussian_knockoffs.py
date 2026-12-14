@@ -30,6 +30,17 @@ class GaussianKnockoffs(BaseEstimator):
         Mean matrix for generating synthetic variables.
     sigma_tilde_decompose_ : ndarray of shape (n_features, n_features)
         Cholesky decomposition of the synthetic covariance matrix.
+    cov_estimator_ : object
+        Fitted instance of covariance matrix estimator.
+    n_features_in_ : int
+        Number of features used during fitting.
+
+    Methods
+    -------
+    fit(X, y=none)
+        Fit the Gaussian synthetic variable generator.
+    sample(n_repeats=1, random_state=None)
+        Generate synthetic variables.
 
     References
     ----------

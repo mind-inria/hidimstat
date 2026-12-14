@@ -38,6 +38,7 @@ import pandas as pd
 from nilearn import datasets
 from nilearn.image import mean_img
 from nilearn.maskers import NiftiMasker
+from nilearn.masking import compute_epi_mask
 from sklearn.utils import Bunch
 
 
@@ -65,7 +66,7 @@ def preprocess_haxby(subject=2, memory=None):
     y = np.asarray((conditions[condition_mask] == "face") * 2 - 1)
 
     # Loading mask
-    mask_img = haxby_dataset.mask
+    mask_img = compute_epi_mask(fmri_filename)
     masker = NiftiMasker(
         mask_img=mask_img,
         standardize="zscore_sample",

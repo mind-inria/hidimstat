@@ -97,7 +97,7 @@ jobs:
                 ref: ${{ github.event.pull_request.head.sha }}
                 fetch-depth: 0
         -   name: Setup python
-            uses: actions/setup-python@v6
+            uses: actions/setup-python@v7
             with:
                 python-version: ${{ env.MIN_PYTHON_VERSION }}
         -   name: Install dependencies
@@ -157,7 +157,7 @@ jobs:
             uses: astral-sh/setup-uv@v7
 
         -   name: Setup python
-            uses: actions/setup-python@v6
+            uses: actions/setup-python@v7
             with:
                 python-version: ${{ env.MIN_PYTHON_VERSION }}
 

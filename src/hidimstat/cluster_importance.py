@@ -26,17 +26,31 @@ class ClusterImportance(BaseVariableImportance):
         Fitted variable importance method that will be clustered.
     clustering_ : sklearn.cluster.FeatureAgglomeration
         Fitted clustering object.
-    clustering_samples_ : ndarray, (n_samples*cluster_frac,)
-        Indices of samples used for clustering.
     importances_ : ndarray, shape (n_clusters,) or (n_clusters, n_tasks)
         Estimated coefficients at cluster level.
     pvalues_ : ndarray, shape (n_clusters,)
         P-values for each cluster.
-    n_features_ : int
+    n_features_in_ : int
         Number of features in the original data.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the clustering and variable importance method on the data.
+
+    importance(X, y)
+        Compute feature importance from the underlying variable importance method.
+        Then map the importance scores from cluster level back to feature level.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
 
     Notes
     -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     .. versionadded:: 0.4.0
     """
 
@@ -120,26 +134,6 @@ class ClusterImportance(BaseVariableImportance):
             n_features=self.n_features_in_,
             ward=self.clustering_,
         )
-        return self.importances_
-
-    def fit_importance(self, X, y):
-        """
-        Fit the model and compute feature importance.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            Input data matrix.
-        y : ndarray, shape (n_samples,) or (n_samples, n_tasks)
-            Target variable(s).
-
-        Returns
-        -------
-        importances_ : ndarray, shape (n_features,) or (n_features, n_tasks)
-            Estimated importance values at feature level.
-        """
-        self.fit(X, y)
-        self.importance(X, y)
         return self.importances_
 
     @staticmethod

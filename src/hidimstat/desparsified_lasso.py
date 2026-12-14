@@ -18,12 +18,12 @@ from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_memory
 
-from hidimstat._utils.docstring import _aggregate_docstring
-from hidimstat._utils.regression import _alpha_max
+from hidimstat._utils.docstring import aggregate_docstring
+from hidimstat._utils.regression import alpha_max
 from hidimstat._utils.utils import (
-    _generate_group_mask,
     check_random_state,
     find_stack_level,
+    generate_group_mask,
     seed_estimator,
 )
 from hidimstat.base_variable_importance import BaseVariableImportance
@@ -95,6 +95,8 @@ class DesparsifiedLasso(BaseVariableImportance):
 
     Attributes
     ----------
+    estimator_: LassoCV or MultiTaskLassoCV instance
+        Fitted attribute `estimator`.
     importances_ : ndarray of shape (n_features,)
         Debiased coefficient estimates for each feature.
     pvalues_ : ndarray of shape (n_features,)
@@ -109,6 +111,27 @@ class DesparsifiedLasso(BaseVariableImportance):
         Lower confidence bounds.
     confidence_bound_max_ : ndarray of shape (n_features)
         Upper confidence bounds.
+    n_samples_: int
+        Number of samples used to fit `estimator`.
+    n_features_in_: int
+        Number of features used to fit `estimator`.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(
@@ -304,7 +327,7 @@ class DesparsifiedLasso(BaseVariableImportance):
         self.estimator_ = self._initial_fit(self.estimator_, X_, y_)
 
         # Lasso regression and noise standard deviation estimation
-        self.sigma_hat_ = reid(
+        self.sigma_hat_ = _reid(
             self.estimator_.coef_,  # estimated support of the variable importance
             self.estimator_.predict(X_) - y_,  # compute the residual,
             tolerance=self.tolerance_reid,
@@ -318,7 +341,7 @@ class DesparsifiedLasso(BaseVariableImportance):
         list_model_x = [clone(model_x) for _ in range(self.n_features_in_)]
         # define the alphas for the Nodewise Lasso
         if self.preconfigure_model_x_path:
-            list_alpha_max = _alpha_max(X_, X_, fill_diagonal=True, axis=0)
+            list_alpha_max = alpha_max(X_, X_, fill_diagonal=True, axis=0)
             alphas = self.alpha_max_fraction * list_alpha_max
             list_model_x = [
                 model.set_params(alpha=alpha)
@@ -373,6 +396,7 @@ class DesparsifiedLasso(BaseVariableImportance):
         # confidence intervals
         self.precision_diagonal_ = precision_diagonal * dof_factor**2
 
+        # TODO: change this. model_x_ is never fitted, it's the list_model_x[i].
         self.model_x_ = model_x
 
         return self
@@ -514,26 +538,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         self.pvalues_ = two_sided_pval
         return self.importances_
 
-    def fit_importance(self, X, y):
-        """
-        Fit and compute variable importance in one step.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data matrix.
-        y : array-like of shape (n_samples,) or (n_samples, n_task)
-            Target values. For single task, y should be 1D or (n_samples, 1).
-            For multi-task, y should be (n_samples, n_task).
-
-        Returns
-        -------
-        importances_ : ndarray of shape (n_features,) or (n_features, n_task)
-            Desparsified lasso coefficient estimates.
-        """
-        self.fit(X, y)
-        return self.importance()
-
     def fdr_selection(
         self,
         fdr,
@@ -608,14 +612,14 @@ def _joblib_compute_residuals(X, id_column, clf, gram, return_clf):
     n_samples, _ = X.shape
 
     # Removing the column to regress against the others
-    mask = _generate_group_mask(X.shape[1], id_column, selected=False)
+    mask = generate_group_mask(X.shape[1], id_column, selected=False)
     X_minus_i = X[:, mask]
     X_i = X[:, id_column]
 
     clf.set_params(
         precompute=gram[
-            :, _generate_group_mask(gram.shape[0], id_column, selected=False)
-        ][_generate_group_mask(gram.shape[1], id_column, selected=False)]
+            :, generate_group_mask(gram.shape[0], id_column, selected=False)
+        ][generate_group_mask(gram.shape[1], id_column, selected=False)]
     )
     # Fitting the Lasso model and computing the residuals
     clf.fit(X_minus_i, X_i)
@@ -711,7 +715,7 @@ def desparsified_lasso_importance(
 
 
 # use the docstring of the class for the function
-desparsified_lasso_importance.__doc__ = _aggregate_docstring(
+desparsified_lasso_importance.__doc__ = aggregate_docstring(
     [
         DesparsifiedLasso.__doc__,
         DesparsifiedLasso.__init__.__doc__,
@@ -733,7 +737,7 @@ pvalues : ndarray of shape (n_features,)
 )
 
 
-def reid(
+def _reid(
     beta_hat,
     residual,
     tolerance=1e-4,

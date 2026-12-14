@@ -9,9 +9,9 @@ from sklearn.exceptions import NotFittedError
 
 from hidimstat._utils.exception import InternalError
 from hidimstat._utils.feature_selection import (
-    _fdr_selection,
-    _fwer_selection,
-    _generic_selection,
+    fdr_selection,
+    fwer_selection,
+    generic_selection,
 )
 from hidimstat._utils.tags import HidimstatTags
 from hidimstat._utils.utils import find_stack_level
@@ -33,11 +33,35 @@ class BaseVariableImportance(BaseEstimator):
 
     Methods
     -------
-    selection(k_best=None, percentile=None, threshold=None, threshold_pvalue=None)
-        Selects features based on importance scores and/or p-values using various criteria.
+    fit(X, y)
+        Fit variable importance estimator on input data.
 
-    _check_importance()
-        Checks if importance scores and p-values have been computed.
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    importance_selection(k_best=None, percentile=None, threshold_max=None, threshold_min=None)
+        Selects features based on variable importance.
+
+    pvalue_selection(k_lowest=None, percentile=None, threshold_max=0.05, threshold_min=None, alternative_hypothesis=False)
+        Selects features based on p-values.
+
+    fdr_selection(fdr, fdr_control="bhq", reshaping_function=None, two_tailed_test=False)
+        Performs feature selection based on False Discovery Rate (FDR) control.
+
+    fwer_selection(fwer, procedure="bonferroni", n_tests=None, two_tailed_test=False)
+        Performs feature selection based on Family-Wise Error Rate (FWER) control.
+
+    plot_importance(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs)
+        Plot feature importances as a horizontal bar plot.
+
+    Notes
+    -----
+    This class is abstract. Subclasses must implement the ``fit`` and
+    ``importance`` methods to define how importance scores are computed.
     """
 
     def __init__(self):
@@ -56,7 +80,7 @@ class BaseVariableImportance(BaseEstimator):
 
     def _initial_fit(self, estimator: BaseEstimator, *args) -> BaseEstimator:
         """
-        Run initial fit of a sklearn estimator.
+        Run initial fit of an sklearn estimator.
 
         Use during fit if an unfitted estimator was passed at instantiation.
         """
@@ -73,6 +97,26 @@ class BaseVariableImportance(BaseEstimator):
 
         return estimator
 
+    def fit(self, X, y):
+        """
+        Fit variable importance estimator on input data.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            The training input samples.
+        y : array-like, optional
+            The target values. Not used, present for API consistency.
+            Defaults to None.
+
+        Raises
+        ------
+        NotImplementedError
+            Derived classes should implement this method by returning
+            the instance itself to authorize method chaining.
+        """
+        raise NotImplementedError
+
     def _check_importance(self):
         """
         Checks if the importance scores have been computed.
@@ -81,6 +125,51 @@ class BaseVariableImportance(BaseEstimator):
             raise ValueError(
                 "The importance method need to be called before calling this method."
             )
+
+    def importance(self, X, y):
+        """
+        Compute feature importance scores on input data.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            The input samples on which to compute variable importance.
+        y : array-like, optional
+            The target values.
+
+        Raises
+        ------
+        NotImplementedError
+            Derived classes should implement this method by returning
+            the computed ``importances_`` attribute.
+        """
+        raise NotImplementedError
+
+    def fit_importance(self, X, y):
+        """
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+        Parameters
+        ----------
+        X : array-like of shape (n_samples, n_features)
+            Training data.
+        y : array-like of shape (n_samples,)
+            Target values.
+
+        Returns
+        -------
+        importances_ : ndarray of shape (n_groups,)
+            The calculated importance scores for each feature group.
+            Higher values indicate greater importance.
+
+        Notes
+        -----
+        This method first calls fit() to identify feature groups, then calls
+        importance() to compute the importance scores for each group.
+        """
+        self.fit(X, y)
+        return self.importance(X, y)
 
     def importance_selection(
         self,
@@ -109,7 +198,7 @@ class BaseVariableImportance(BaseEstimator):
             Binary array indicating the selected features.
         """
         self._check_importance()
-        return _generic_selection(
+        return generic_selection(
             self.importances_,
             k_best=k_best,
             percentile=percentile,
@@ -169,7 +258,7 @@ class BaseVariableImportance(BaseEstimator):
             raise ValueError(
                 "'alternative_hypothesis' can have only three values: True, False and None."
             )
-        return _generic_selection(
+        return generic_selection(
             self.pvalues_ if not alternative_hypothesis else 1 - self.pvalues_,
             k_lowest=k_lowest,
             percentile=percentile,
@@ -214,9 +303,9 @@ class BaseVariableImportance(BaseEstimator):
         Raises
         ------
         ValueError
-            If `importances_` haven't been computed yet
+            If ``importances_`` haven't been computed yet
         hidimstat.InternalError
-            If `pvalues_` are missing or fdr_control is invalid
+            If ``pvalues_`` are missing or ``fdr_control`` is invalid
         """
         self._check_importance()
         if self.pvalues_ is None:
@@ -224,7 +313,7 @@ class BaseVariableImportance(BaseEstimator):
                 "FDR-based selection requires p-values to be computed first. The current method does not support p-values."
             )
 
-        return _fdr_selection(
+        return fdr_selection(
             p_values=self.pvalues_,
             importances=self.importances_,
             fdr=fdr,
@@ -275,7 +364,7 @@ class BaseVariableImportance(BaseEstimator):
                 )
                 n_tests = self.importances_.shape[0]
 
-        return _fwer_selection(
+        return fwer_selection(
             p_values=self.pvalues_,
             importances=self.importances_,
             fwer=fwer,
@@ -330,7 +419,7 @@ class BaseVariableImportance(BaseEstimator):
                     str(j) for j in range(self.importances_.shape[-1])
                 ]
         elif isinstance(feature_names, list):
-            if not np.all(isinstance(name, str) for name in feature_names):
+            if not all(isinstance(name, str) for name in feature_names):
                 raise ValueError("'feature_names' should be a list of strings")
         else:
             raise ValueError("'feature_names' should be a list")
@@ -398,15 +487,11 @@ class GroupVariableImportanceMixin:
     ----------
     n_feature_groups_ : int
         Number of feature groups.
-    _feature_groups_ids_ : array-like
-        List of feature indices for each group.
 
     Methods
     -------
     fit(X, y=None)
         Identifies feature groups and validates input data structure.
-    _check_compatibility(X)
-        Validates compatibility between input data and fitted groups.
     """
 
     def __init__(self, feature_groups=None):
