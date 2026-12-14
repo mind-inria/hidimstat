@@ -16,3 +16,5 @@ Version 0.6.0 (under dev)
 
 Changes
 -------
+
+- :bdg-warning:`API` removing deprecated ``loss`` and ``method`` parameters of ``BasePerturbation`` (sub)classes (:gh:`895` by `Marc Hulcelle`_).
