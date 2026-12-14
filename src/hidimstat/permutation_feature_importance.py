@@ -1,8 +1,5 @@
-import warnings
-
 import numpy as np
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import check_random_state, get_array_cols
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 
@@ -131,72 +128,6 @@ class PFI(BasePerturbation):
             ]
         )
         return X_perm_j
-
-
-def pfi_importance(
-    estimator,
-    X,
-    y,
-    scoring=None,
-    method=None,
-    loss=None,
-    n_permutations: int = 50,
-    test_statistic="ttest",
-    feature_groups=None,
-    k_best=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-    random_state: int | None = None,
-    n_jobs: int = 1,
-):
-    warnings.warn(
-        "pfi_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class PFI instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = PFI(
-        estimator=estimator,
-        scoring=scoring,
-        method=method,
-        loss=loss,
-        n_permutations=n_permutations,
-        statistical_test=test_statistic,
-        feature_groups=feature_groups,
-        random_state=random_state,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.importance_selection(
-        k_best=k_best,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-pfi_importance.__doc__ = aggregate_docstring(
-    [
-        PFI.__doc__,
-        PFI.__init__.__doc__,
-        PFI.fit_importance.__doc__,
-        PFI.importance_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_groups,)
-    Boolean array indicating selected feature groups (True = selected)
-importances : ndarray of shape (n_groups,)
-    Feature group importance scores/test statistics.
-pvalues : ndarray of shape (n_groups,)
-        P-values for importance scores.
-""",
-)
 
 
 class PFICV(BasePerturbationCV):

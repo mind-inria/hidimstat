@@ -9,7 +9,6 @@ from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
     check_random_state,
     find_stack_level,
@@ -622,71 +621,3 @@ class ModelXKnockoff(BaseVariableImportance):
         tags = super().__sklearn_tags__()
         tags.needs_importance_data = False
         return tags
-
-
-def model_x_knockoff_importance(
-    X,
-    y,
-    estimator=LassoCV(max_iter=200000),
-    ko_generator=GaussianKnockoffs(),
-    n_repeats=1,
-    centered=True,
-    random_state=None,
-    preconfigure_lasso_path=True,
-    joblib_verbose=0,
-    n_jobs=1,
-    fdr=0.1,
-    fdr_control="bhq",
-    evalues=False,
-    reshaping_function=None,
-    adaptive_aggregation=False,
-    gamma=0.5,
-):
-    warnings.warn(
-        "model_x_knockoff_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class ModelXKnockoff instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = ModelXKnockoff(
-        ko_generator=ko_generator,
-        n_repeats=n_repeats,
-        centered=centered,
-        estimator=estimator,
-        preconfigure_lasso_path=preconfigure_lasso_path,
-        random_state=random_state,
-        joblib_verbose=joblib_verbose,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selected = methods.fdr_selection(
-        fdr=fdr,
-        fdr_control=fdr_control,
-        evalues=evalues,
-        reshaping_function=reshaping_function,
-        adaptive_aggregation=adaptive_aggregation,
-        gamma=gamma,
-    )
-    return selected, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-model_x_knockoff_importance.__doc__ = aggregate_docstring(
-    [
-        ModelXKnockoff.__doc__,
-        ModelXKnockoff.__init__.__doc__,
-        ModelXKnockoff.fit_importance.__doc__,
-        ModelXKnockoff.fdr_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection: binary array-like of shape (n_features)
-    Binary array of the selected features
-importance : array-like of shape (n_features)
-    The computed feature importance scores.
-pvalues : array-like of shape (n_features)
-    The computed significant of feature for the prediction.
-""",
-)

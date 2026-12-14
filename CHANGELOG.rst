@@ -16,3 +16,5 @@ Version 0.6.0 (under dev)
 
 Changes
 -------
+
+- :bdg-warning:`API` remove deprecated functional API (``cfi_importance()`` and the like) (:gh:`896` by `Marc Hulcelle`_).
