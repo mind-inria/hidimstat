@@ -22,9 +22,6 @@ HiDimStat: High-dimensional statistical inference tool for Python
 The HiDimStat package implements different estimators that
 compute variable importance for single or groups of features,
 and perform variable selection with statistical guarantees.
-The library provides statistical inference methods to solve the
-problem of support recovery in the context of high-dimensional and
-spatially structured data.
 
 
 Documentation & Examples

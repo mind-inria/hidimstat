@@ -46,8 +46,9 @@ HiDimStat: High-dimensional statistical inference tool for Python
 
 .. # Short description of the library
 
-The HiDimStat package provides statistical inference methods to solve the problem
-of variable importance evaluation in the context of predictive model using high-dimensional and spatially structured data.
+The HiDimStat package implements different estimators that
+compute variable importance for single or groups of features,
+and perform variable selection with statistical guarantees.
 
 .. # Add useful links
 
@@ -61,11 +62,32 @@ Visit our website, https://hidimstat.github.io/, for more information.
   If you use HiDimStat for your published research, we kindly ask you to :ref:`cite<citation>` our article:
   short reference
 
-Find your important variables in your data with the help of
-`our examples <https://hidimstat.github.io/dev/auto_examples/index.html>`_.
-
 If you have any problems, please report them to the `GitHub issue tracker <https://github.com/mind-inria/hidimstat/issues>`_
 or contribute to the library by opening a pull request.
+
+Main Features
+-------------
+
+The library incorporates the following 3 main features:
+
+- Variable importance methods: refit-based
+  (`LOCO <https://hidimstat.github.io/stable/generated/gallery/examples/plot_loco.html>`_,
+  `LOCI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_loci.html>`_,
+  `Shapley Additive Global Explanation (SAGE) <https://hidimstat.github.io/stable/generated/gallery/examples/plot_msage.html>`_)
+  or perturbation-based estimators
+  (`PFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_pitfalls_permutation_importance.html>`_,
+  `CFI <https://hidimstat.github.io/stable/generated/gallery/examples/plot_cfi.html>`_) are implemented.
+- Variable selection: many implemented method can perform variable selection with statistical guarantees,
+  but methods such as
+  `DCRT <https://hidimstat.github.io/stable/generated/gallery/examples/plot_dcrt_logit.html>`_
+  or `Model-X Knockoffs <https://hidimstat.github.io/stable/generated/gallery/examples/plot_knockoffs_wisconsin.html>`_
+  are specifically designed for such task.
+- Visualization of feature effects: you can plot feature effects using
+  `Partial Dependency Plot <https://hidimstat.github.io/stable/generated/gallery/examples/plot_partial_dependency_plot.html>`_
+  or `Accumulated Local Effects <https://hidimstat.github.io/stable/generated/gallery/examples/plot_accumulated_local_effects.html>`_.
+
+You can find additional information about the different methods in our `User guide <https://hidimstat.github.io/stable/user_guide.html>`_,
+or explore the possibilities of the library through the `Examples Gallery <https://hidimstat.github.io/stable/generated/gallery/examples/index.html>`_.
 
 Installation
 ------------
