@@ -16,3 +16,5 @@ Version 0.6.0 (under dev)
 
 Changes
 -------
+
+- :bdg-warning:`API` removed deprecated parameters of ``DesparsifiedLasso``, ``ModelXKnockoff``, and ``D0CRT`` (:gh:`897` by `Marc Hulcelle`_).
