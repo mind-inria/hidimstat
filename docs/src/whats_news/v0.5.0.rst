@@ -2,17 +2,14 @@
 Version 0.5.0
 ================================
 
-..
-    Changelog entry format:
+Highlights
+----------
 
-    - :bdg-<color>:`Category` Description (:gh:`PR_NUMBER` by `Author`_).
-
-    Categories:
-      :bdg-success:`Feature`     new functionality
-      :bdg-danger:`Fix`          bug fixes
-      :bdg-primary:`Doc`         documentation, examples
-      :bdg-warning:`API`         API changes, deprecations
-      :bdg-secondary:`Maint`     CI, testing, maintenance, dependencies
+* **Breaking changes and deprecations**: ``features_groups`` is renamed ``feature_groups``, ``CluDL`` and ``EnCluDL`` are removed, ``nadeau_bengio_ttest`` loses its axis argument, ``ModelXKnockoffs`` importance dimensions are swapped, and functional APIs such as ``cfi_importance`` are deprecated and will be removed in v0.6.
+* **New methods and tools**: added the ``Holdout Randomization Test`` (HRT) and a set of scikit-learn-compatible feature selectors (``SelectTopK``, ``PValueSelect``, ``FDRSelect``, ``FWERSelect``).
+* **Better scikit-learn compliance**: parameter checks moved into ``fit()`` / ``importance()``, estimator Tags were added, and the ``method`` / ``loss`` parameters are deprecated in favor of the sklearn-compatible ``scoring``.
+* **Visualization**: ``PDP`` plots now show the marginal distribution of the data, share axes with the marginal plots, and handle pandas inputs correctly.
+* **Documentation**: the User Guide was substantially completed (statistical guarantees, LOCI, groups, visualization), new examples were added (feature importance overview, TabICL, PyTorch / Skorch), the landing page was reworked, and all docstrings were completed.
 
 Changes
 -------
