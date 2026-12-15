@@ -16,3 +16,5 @@ Version 0.6.0 (under dev)
 
 Changes
 -------
+
+- :bdg-warning:`API` swapping dimensions of ``pvalues_`` and ``importances_`` attributes of ``ModelXKnockoff``.
