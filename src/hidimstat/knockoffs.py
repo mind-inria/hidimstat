@@ -131,11 +131,6 @@ class ModelXKnockoff(BaseVariableImportance):
         Aggregated p-values (when using p-value aggregation).
     aggregated_eval_ : ndarray or None
         Aggregated e-values (when using e-value aggregation).
-    n_features : int
-        Number of features on chich the model was fitted.
-
-        .. deprecated:: 0.5.0
-            Duplicate attribute will be removed in 0.6.0. Please use `n_features_in` instead.
     n_features_in_ : int
         Number of features on which the model was fitted.
     ko_generator_: hidimstat.samplers.GaussianKnockoff
@@ -235,12 +230,6 @@ class ModelXKnockoff(BaseVariableImportance):
 
         rng = check_random_state(self.random_state)
 
-        warnings.warn(
-            "Attribute `n_features_` is deprecated and will be removed"
-            "in v0.6.0. Please use `n_features_in_` instead.",
-            stacklevel=2,
-        )
-
         X_ = StandardScaler().fit_transform(X) if self.centered else X
 
         if self.ko_generator is None:
@@ -271,7 +260,7 @@ class ModelXKnockoff(BaseVariableImportance):
             )
             for i, spawned_rng in enumerate(rng.spawn(self.n_repeats))
         )
-        self.n_features_ = X.shape[1]
+
         return self
 
     def importance(self, X=None, y=None):
@@ -314,7 +303,7 @@ class ModelXKnockoff(BaseVariableImportance):
         check_is_fitted(self)
 
         self.importances_ = self.lasso_coefficient_difference_statistic(
-            self.estimators_, self.n_features_
+            self.estimators_, self.n_features_in_
         )
         self.pvalues_ = np.array(
             [
