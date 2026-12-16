@@ -650,7 +650,7 @@ class D0CRT(BaseVariableImportance):
         )
         return test_statistic_selected_variables
 
-    def fit_importance(self, X, y, cv=None):
+    def fit_importance(self, X, y):
         """
         Fits the model to the data and computes feature importance.
 
@@ -663,10 +663,6 @@ class D0CRT(BaseVariableImportance):
             Training data matrix.
         y : array-like of shape (n_samples,)
             Target values.
-        cv : None or int, optional (default=None)
-            Not used.
-
-            .. deprecated:: 0.5.0
 
         Returns
         -------
@@ -679,12 +675,6 @@ class D0CRT(BaseVariableImportance):
         Also sets the ``importances_`` and ``pvalues_`` attributes on the instance.
         See fit() and importance() for details on the underlying computations.
         """
-        if cv is not None:
-            warnings.warn(
-                "'cv' argument is deprecated and will be removed in v0.6.0.",
-                DeprecationWarning,
-                stacklevel=find_stack_level(),
-            )
         self.fit(X, y)
         return self.importance(X, y)
 
@@ -925,7 +915,6 @@ def d0crt_importance(
     estimator,
     X,
     y,
-    cv=None,
     method="predict",
     estimated_coef=None,
     sigma_X=None,
@@ -981,7 +970,7 @@ def d0crt_importance(
         reuse_screening_model=reuse_screening_model,
         random_state=random_state,
     )
-    methods.fit_importance(X, y, cv=cv)
+    methods.fit_importance(X, y)
     selection = methods.pvalue_selection(
         k_lowest=k_lowest,
         percentile=percentile,

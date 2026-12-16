@@ -548,26 +548,6 @@ def test_exception_not_fitted(generate_classif_data):
         _, _ = d0crt.importance(X, y)
 
 
-def test_cv_deprecation_warning(generate_classif_data):
-    """Test if an exception is raised when the method is not fitted"""
-    X, y = generate_classif_data
-    d0crt = D0CRT(
-        estimator=RandomForestClassifier(
-            n_estimators=20, random_state=2026, n_jobs=-1
-        ),
-        method="predict_proba",
-        screening_threshold=None,
-    )
-    d0crt.fit(X, y)
-    cv = KFold(n_splits=5, shuffle=True, random_state=0)
-
-    with pytest.warns(
-        DeprecationWarning,
-        match=r"'cv' argument is deprecated and will be removed in v0.6.0",
-    ):
-        _ = d0crt.fit_importance(X, y, cv=cv)
-
-
 @pytest.mark.filterwarnings("ignore:d0crt_importance is deprecated")
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
