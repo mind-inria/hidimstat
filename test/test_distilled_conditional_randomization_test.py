@@ -12,7 +12,7 @@ from sklearn.linear_model import Lasso, LassoCV, LogisticRegressionCV
 from sklearn.model_selection import KFold
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
-from hidimstat import D0CRT, d0crt_importance
+from hidimstat import D0CRT
 from hidimstat._utils.regression import alpha_max
 from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat._utils.utils import make_sklearn_estimator
@@ -548,21 +548,6 @@ def test_exception_not_fitted(generate_classif_data):
         _, _ = d0crt.importance(X, y)
 
 
-@pytest.mark.filterwarnings("ignore:d0crt_importance is deprecated")
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(100, 10, None, 10, 0, 42, 1, 0.2, 0.0)],
-    ids=["bit noisy"],
-)
-def test_function_d0crt(data_generator):
-    """Test the d0crt function"""
-    X, y, _ = data_generator
-    sv, importances, pvalues = d0crt_importance(LassoCV(n_jobs=1), X, y)
-    assert len(sv) <= 10
-    assert len(importances) == 10
-    assert len(pvalues) == 10
-
-
 def test_d0crt_repeatability(d0crt_test_data):
     """
     Test that different instances of D0CRT with the same random state provide
@@ -934,9 +919,3 @@ def test_d0crt_no_regression_variance_fix(d0crt_test_data):
     )
     # FDR should remain controlled
     assert fdp_current <= fdr_target + tolerance
-
-
-@pytest.mark.filterwarnings("error:d0crt_importance is deprecated")
-def test_deprecation_warning():
-    with pytest.raises(DeprecationWarning, match="Please use class D0CRT"):
-        d0crt_importance(estimator=None, X=None, y=None)

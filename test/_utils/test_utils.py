@@ -10,7 +10,6 @@ from sklearn.linear_model import (
 )
 from sklearn.metrics import (
     get_scorer,
-    hinge_loss,
     log_loss,
     make_scorer,
     mean_squared_error,
@@ -20,7 +19,6 @@ from hidimstat._utils.utils import (
     SKLEARN_LT_1_10,
     _get_fitted_attributes,
     _one_level_deeper,
-    check_loss_method_parameter,
     check_random_state,
     check_scoring,
     check_statistical_test,
@@ -190,74 +188,3 @@ def test_check_scoring():
         ValueError, match="No scoring nor estimator was passed to the method"
     ):
         check_scoring()
-
-
-@pytest.mark.filterwarnings(
-    "error:Parameters 'method' and 'loss' are deprecated"
-)
-def test_check_loss_method_parameter_deprecation_warning():
-    """Test deprecation warning"""
-    with pytest.raises(
-        DeprecationWarning,
-        match="Parameters 'method' and 'loss' are deprecated",
-    ):
-        check_loss_method_parameter(
-            scoring=None, method="mean_squared_error", loss=None
-        )
-
-    with pytest.raises(
-        DeprecationWarning,
-        match="Parameters 'method' and 'loss' are deprecated",
-    ):
-        check_loss_method_parameter(
-            scoring=None, method=None, loss=mean_squared_error
-        )
-
-
-@pytest.mark.filterwarnings(
-    "ignore:Parameters 'method' and 'loss' are deprecated"
-)
-def test_check_loss_method_parameter():
-    """
-    Test the following:
-    - returns the score when no method nor loss is given
-    - returns the appropriate loss or method when on of them is input
-    """
-    assert (
-        check_loss_method_parameter(
-            scoring=None, method="predict_proba", loss=None
-        )
-        == log_loss
-    )
-    assert (
-        check_loss_method_parameter(scoring=None, method="predict", loss=None)
-        == mean_squared_error
-    )
-    with pytest.raises(ValueError, match="is not a valid method"):
-        check_loss_method_parameter(scoring=None, method="unknown", loss=None)
-
-    assert (
-        check_loss_method_parameter(
-            scoring=None, method=None, loss=mean_squared_error
-        )
-        == mean_squared_error
-    )
-    assert (
-        check_loss_method_parameter(scoring=None, method=None, loss=log_loss)
-        == log_loss
-    )
-    assert (
-        check_loss_method_parameter(scoring=None, method=None, loss=hinge_loss)
-        == hinge_loss
-    )
-    with pytest.raises(ValueError, match=r"is not a 'sklearn.metrics'"):
-        check_loss_method_parameter(
-            scoring=None, method=None, loss=check_scoring
-        )
-
-    assert (
-        check_loss_method_parameter(
-            scoring="mean_squared_error", method=None, loss=mean_squared_error
-        )
-        == "mean_squared_error"
-    )

@@ -1,8 +1,5 @@
-import warnings
-
 import numpy as np
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import check_random_state, get_array_cols
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 
@@ -24,19 +21,6 @@ class PFI(BasePerturbation):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict", and
-        "predict_proba".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     n_permutations : int, default=50
         The number of permutations to perform. For each variable/group of variables,
         the mean of the losses over the `n_permutations` is computed.
@@ -97,8 +81,6 @@ class PFI(BasePerturbation):
         self,
         estimator=None,
         scoring=None,
-        method=None,
-        loss=None,
         n_permutations: int = 50,
         statistical_test="ttest",
         feature_groups=None,
@@ -108,8 +90,6 @@ class PFI(BasePerturbation):
         super().__init__(
             estimator=estimator,
             scoring=scoring,
-            method=method,
-            loss=loss,
             n_permutations=n_permutations,
             statistical_test=statistical_test,
             feature_groups=feature_groups,
@@ -133,72 +113,6 @@ class PFI(BasePerturbation):
         return X_perm_j
 
 
-def pfi_importance(
-    estimator,
-    X,
-    y,
-    scoring=None,
-    method=None,
-    loss=None,
-    n_permutations: int = 50,
-    test_statistic="ttest",
-    feature_groups=None,
-    k_best=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-    random_state: int | None = None,
-    n_jobs: int = 1,
-):
-    warnings.warn(
-        "pfi_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class PFI instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = PFI(
-        estimator=estimator,
-        scoring=scoring,
-        method=method,
-        loss=loss,
-        n_permutations=n_permutations,
-        statistical_test=test_statistic,
-        feature_groups=feature_groups,
-        random_state=random_state,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.importance_selection(
-        k_best=k_best,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-pfi_importance.__doc__ = aggregate_docstring(
-    [
-        PFI.__doc__,
-        PFI.__init__.__doc__,
-        PFI.fit_importance.__doc__,
-        PFI.importance_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_groups,)
-    Boolean array indicating selected feature groups (True = selected)
-importances : ndarray of shape (n_groups,)
-    Feature group importance scores/test statistics.
-pvalues : ndarray of shape (n_groups,)
-        P-values for importance scores.
-""",
-)
-
-
 class PFICV(BasePerturbationCV):
     """
     Permutation Feature Importance (PFI) algorithm with Cross-Validation.
@@ -215,19 +129,6 @@ class PFICV(BasePerturbationCV):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict",
-        "predict_proba", "decision_function", "transform".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     n_permutations : int, default=50
         The number of permutations to perform. For each variable/group of variables,
         the mean of the losses over the `n_permutations` is computed.
@@ -279,8 +180,6 @@ class PFICV(BasePerturbationCV):
         cv=None,
         statistical_test="nb-ttest",
         scoring=None,
-        method=None,
-        loss=None,
         n_permutations=50,
         feature_groups=None,
         random_state=None,
@@ -288,8 +187,6 @@ class PFICV(BasePerturbationCV):
     ):
         super().__init__(estimators, cv, statistical_test, n_jobs)
         self.scoring = scoring
-        self.method = method
-        self.loss = loss
         self.n_permutations = n_permutations
         self.feature_groups = feature_groups
         self.random_state = random_state
@@ -299,8 +196,6 @@ class PFICV(BasePerturbationCV):
         pfi = PFI(
             estimator=estimator,
             scoring=self.scoring,
-            method=self.method,
-            loss=self.loss,
             n_permutations=self.n_permutations,
             feature_groups=self.feature_groups,
             random_state=self.random_state,

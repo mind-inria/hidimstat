@@ -17,6 +17,8 @@ Version 0.6.0 (under dev)
 Changes
 -------
 
+- :bdg-warning:`API` remove deprecated functional API (``cfi_importance()`` and the like) (:gh:`896` by `Marc Hulcelle`_).
+- :bdg-warning:`API` removing deprecated ``loss`` and ``method`` parameters of ``BasePerturbation`` (sub)classes (:gh:`895` by `Marc Hulcelle`_).
 - :bdg-warning:`API` swapping dimensions of ``pvalues_`` and ``importances_`` attributes of ``ModelXKnockoff``.
 - :bdg-warning:`API` removed deprecated parameters of ``DesparsifiedLasso``, ``ModelXKnockoff``, and ``D0CRT`` (:gh:`897` by `Marc Hulcelle`_).
 - :bdg-danger:`Fix` fixed ``DesparsifiedLasso``'s' ``model_x`` preconfiguration issue (:gh:`845` by `Marc Hulcelle`_).
