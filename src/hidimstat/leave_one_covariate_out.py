@@ -3,9 +3,9 @@ import warnings
 from joblib import Parallel, delayed
 from sklearn.base import clone
 
-from hidimstat._utils.docstring import _aggregate_docstring
+from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
-    _get_array_cols,
+    get_array_cols,
 )
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 
@@ -49,8 +49,42 @@ class LOCO(BasePerturbation):
         The number of jobs to run in parallel. Parallelization is done over the
         variables or groups of variables.
 
+    Attributes
+    ----------
+    estimator_ : sklearn-compatible estimator
+        The fitted estimator used for predictions.
+    feature_groups_ : dict
+        Mapping of feature groups identified during fit.
+    importances_ : ndarray (n_groups,)
+        Importance scores for each feature group.
+    score_reference_ : float
+        Score on original (non-perturbed) data.
+    score_ : dict
+        Score values for each permutation of each group.
+    pvalues_ : ndarray of shape (n_groups,)
+        P-values for importance scores.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    plot_feature_predictability(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs,)
+        Plot feature predictability computed by the conditional samplers as a
+        horizontal bar plot.
+
     Notes
     -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     :footcite:t:`Williamson_General_2023` also presented a LOCO method with an
     additional data splitting strategy.
 
@@ -122,7 +156,7 @@ class LOCO(BasePerturbation):
         self, estimator, X, y, feature_groups_ids
     ):
         """Fit the estimator after removing a group of covariates. Used in parallel."""
-        X_minus_j = _get_array_cols(X, feature_groups_ids, drop=True)
+        X_minus_j = get_array_cols(X, feature_groups_ids, drop=True)
         estimator.fit(X_minus_j, y)
         return estimator
 
@@ -135,7 +169,7 @@ class LOCO(BasePerturbation):
         """
         del random_state  # not used (only there for API compatibility)
         # Since we don't have access to column names, we use the member _feature_groups_ids_
-        X_minus_j = _get_array_cols(
+        X_minus_j = get_array_cols(
             X, self._feature_groups_ids_[features_group_id], drop=True
         )
 
@@ -194,7 +228,7 @@ def loco_importance(
 
 
 # use the docstring of the class for the function
-loco_importance.__doc__ = _aggregate_docstring(
+loco_importance.__doc__ = aggregate_docstring(
     [
         LOCO.__doc__,
         LOCO.__init__.__doc__,
@@ -264,6 +298,23 @@ class LOCOCV(BasePerturbationCV):
     test_train_frac_ : float
         Fraction of test samples over train samples in each fold. Approximated as
         1 / (n_splits - 1).
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(

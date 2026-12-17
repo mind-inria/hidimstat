@@ -6,9 +6,9 @@ from sklearn.base import check_is_fitted, clone
 from sklearn.utils import get_tags
 from tqdm import tqdm
 
+from hidimstat._utils.samplers import subsampling
 from hidimstat._utils.utils import check_random_state
 from hidimstat.base_variable_importance import BaseVariableImportance
-from hidimstat.samplers.utils import _subsampling
 from hidimstat.statistical_tools.aggregation import quantile_aggregation
 
 
@@ -56,8 +56,24 @@ class EnsembleImportance(BaseVariableImportance):
     pvalues_ : ndarray, shape (n_features,)
         P-values for each feature.
 
+    Methods
+    -------
+    fit(X, y)
+        Fit multiple clustered inferences on random subsamples of the data.
+
+    importance(X, y)
+        Compute feature importance by aggregating results from multiple
+        clustered inferences.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
     Notes
     -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     .. versionadded:: 0.4.0
 
     References
@@ -88,7 +104,6 @@ class EnsembleImportance(BaseVariableImportance):
         self.gamma = gamma
         self.adaptive_aggregation = adaptive_aggregation
 
-        self.vim_ = None
         self.ensemble_vims_ = None
 
     def _check_fit_attributes(self):
@@ -134,7 +149,7 @@ class EnsembleImportance(BaseVariableImportance):
         y,
         random_state,
     ):
-        ensemble_samples = _subsampling(
+        ensemble_samples = subsampling(
             n_samples=X.shape[0],
             train_size=bootstrap_frac,
             groups=bootstrap_groups,
@@ -236,26 +251,6 @@ class EnsembleImportance(BaseVariableImportance):
             adaptive=self.adaptive_aggregation,
         )
 
-        return self.importances_
-
-    def fit_importance(self, X, y):
-        """
-        Fit the model and compute feature importance.
-
-        Parameters
-        ----------
-        X : ndarray, shape (n_samples, n_features)
-            Input data matrix.
-        y : ndarray, shape (n_samples,) or (n_samples, n_tasks)
-            Target variable(s).
-
-        Returns
-        -------
-        importances_ : ndarray, shape (n_features,) or (n_features, n_tasks)
-            Estimated importance values at feature level.
-        """
-        self.fit(X, y)
-        self.importance(X, y)
         return self.importances_
 
     def __sklearn_is_fitted__(self) -> bool:

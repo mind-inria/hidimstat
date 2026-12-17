@@ -50,7 +50,6 @@ from sklearn.linear_model import LogisticRegressionCV
 clf = LogisticRegressionCV(
     Cs=np.logspace(-3, 3, 10),
     penalty="l1",
-    l1_ratios=(1,),
     solver="liblinear",
     random_state=0,
 )
@@ -107,7 +106,6 @@ import pandas as pd
 lasso_noisy = LogisticRegressionCV(
     Cs=np.logspace(-3, 3, 10),
     penalty="l1",
-    l1_ratios=(1,),
     solver="liblinear",
     random_state=0,
     n_jobs=4,
@@ -162,7 +160,6 @@ model_x_knockoff = ModelXKnockoff(
     estimator=LogisticRegressionCV(
         solver="liblinear",
         penalty="l1",
-        l1_ratios=(1,),
         Cs=np.logspace(-3, 3, 10),
         random_state=0,
         tol=1e-3,
@@ -193,11 +190,11 @@ print(f"Knockoffs make at least {num_false_discoveries} False Discoveries")
 import matplotlib.pyplot as plt
 import seaborn as sns
 
-selected_mask = np.array(["not selected"] * len(importance[0]))
+selected_mask = np.array(["not selected"] * len(importance[:, 0]))
 selected_mask[selected] = "selected"
 df_ko = pd.DataFrame(
     {
-        "score": importance[0],
+        "score": importance[:, 0],
         "variable": feature_names_noise,
         "selected": selected_mask,
     }
@@ -260,3 +257,6 @@ plt.show()
 # References
 # ----------
 # .. footbibliography::
+
+
+# sphinx_gallery_dummy_images=2

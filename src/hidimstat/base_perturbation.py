@@ -9,7 +9,7 @@ from sklearn.utils.validation import check_array, check_X_y
 from tqdm import tqdm
 
 from hidimstat._utils.utils import (
-    _check_loss_method_parameter,
+    check_loss_method_parameter,
     check_random_state,
     check_scoring,
     check_statistical_test,
@@ -74,10 +74,24 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
     pvalues_ : ndarray of shape (n_groups,)
         P-values for importance scores.
 
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
     Notes
     -----
     This class is abstract. Subclasses must implement the `_permutation` method
     to define how feature groups are perturbed.
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(
@@ -271,7 +285,7 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         check_is_fitted(self)
         self._check_compatibility(X)
         statistical_test = check_statistical_test(self.statistical_test)
-        self.scoring = _check_loss_method_parameter(
+        self.scoring = check_loss_method_parameter(
             scoring=self.scoring, method=self.method, loss=self.loss
         )
         self.scoring = check_scoring(
@@ -301,32 +315,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
                 "The statistical test doesn't provide the correct dimension."
             )
         return self.importances_
-
-    def fit_importance(self, X, y):
-        """
-        Fits the model to the data and computes feature importance scores.
-        Convenience method that combines fit() and importance() into a single call.
-
-        Parameters
-        ----------
-        X : array-like of shape (n_samples, n_features)
-            Training data.
-        y : array-like of shape (n_samples,)
-            Target values.
-
-        Returns
-        -------
-        importances_ : ndarray of shape (n_groups,)
-            The calculated importance scores for each feature group.
-            Higher values indicate greater importance.
-
-        Notes
-        -----
-        This method first calls fit() to identify feature groups, then calls
-        importance() to compute the importance scores for each group.
-        """
-        self.fit(X, y)
-        return self.importance(X, y)
 
     def _check_importance(self):
         """
@@ -382,6 +370,18 @@ class BasePerturbationCV(BaseVariableImportance):
     test_train_frac_ : float
         Fraction of test samples over train samples in each fold. Approximated as
         1 / (n_splits - 1).
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
     """
 
     def __init__(
@@ -427,7 +427,7 @@ class BasePerturbationCV(BaseVariableImportance):
         """
         if estimators is None:
             raise ValueError(
-                "'estimator' must be a valid sklearn compartible estimator or "
+                "'estimator' must be a valid sklearn compatible estimator or "
                 "a list of fitted sklearn estimators (one per fold)."
             )
         elif isinstance(estimators, list):
@@ -476,7 +476,7 @@ class BasePerturbationCV(BaseVariableImportance):
         """
         if self.estimators is None:
             raise ValueError(
-                "'estimator' must be a valid sklearn compartible estimator."
+                "'estimator' must be a valid sklearn compatible estimator."
             )
 
         if self.cv is None:
@@ -554,12 +554,6 @@ class BasePerturbationCV(BaseVariableImportance):
         self.pvalues_ = statistical_test(self.importances_).pvalue
 
         return self.importances_
-
-    def fit_importance(self, X, y):
-        """
-        Fit the model to the data and computes feature importance scores."""
-        self.fit(X, y)
-        return self.importance(X, y)
 
     def __sklearn_is_fitted__(self) -> bool:
         return hasattr(self, "estimators_")

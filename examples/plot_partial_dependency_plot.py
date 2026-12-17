@@ -63,7 +63,7 @@ print(f"ROC AUC on the test set: {auc:.2f}")
 # Partial Dependence for an Individual Feature
 # --------------------------------------------
 # Once the model is fitted, we use the Partial Dependency Plot (PDP) to visualize its
-# dependence on a single input feature (e.g., the first feature, :math:`X_0`).The
+# dependence on a single input feature (e.g., the first feature, :math:`X_0`). The
 # resulting plot shows the average response of the model (on the :math:`y`-axis)
 # for each possible value of the selected feature (on the :math:`x`-axis), with the averaging
 # performed over all other features in the dataset.
@@ -77,6 +77,7 @@ print(f"ROC AUC on the test set: {auc:.2f}")
 from hidimstat.visualization import PDP
 
 # sphinx_gallery_thumbnail_number = 2
+# sphinx_gallery_dummy_images=3
 pdp = PDP(model)
 _ = pdp.plot(X_test, features=0)
 
@@ -93,3 +94,4 @@ _ = pdp.plot(X_test, features=0)
 axes = pdp.plot(X_test, features=[0, 1], cmap="RdBu_r")
 c1 = plt.Circle((0, 0), 0.85, color="k", ls="--", fill=False, zorder=10)
 _ = axes[1, 0].add_patch(c1)
+plt.show()

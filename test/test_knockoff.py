@@ -16,7 +16,7 @@ from hidimstat.knockoffs import (
     set_alpha_max_lasso_path,
 )
 from hidimstat.samplers import GaussianKnockoffs
-from hidimstat.statistical_tools.multiple_testing import fdp_power
+from hidimstat.statistical_tools import fdp_power
 
 
 def expected_failed_checks(estimator):
@@ -115,8 +115,8 @@ def test_knockoff_bootstrap_quantile(rng):
         fdp_list.append(fdp)
         power_list.append(power)
 
-        assert model_x_knockoff.importances_.shape == (n_repeats, p)
-        assert model_x_knockoff.pvalues_.shape == (n_repeats, p)
+        assert model_x_knockoff.importances_.shape == (p, n_repeats)
+        assert model_x_knockoff.pvalues_.shape == (p, n_repeats)
         assert model_x_knockoff.aggregated_pval_.shape == (p,)
 
     assert np.mean(fdp_list) < fdr
@@ -152,8 +152,8 @@ def test_knockoff_bootstrap_e_values(rng):
         fdp_list.append(fdp)
         power_list.append(power)
 
-        assert model_x_knockoff.importances_.shape == (n_repeats, p)
-        assert model_x_knockoff.pvalues_.shape == (n_repeats, p)
+        assert model_x_knockoff.importances_.shape == (p, n_repeats)
+        assert model_x_knockoff.pvalues_.shape == (p, n_repeats)
         assert model_x_knockoff.aggregated_eval_.shape == (p,)
 
     assert np.mean(fdp_list) < fdr
@@ -195,8 +195,8 @@ def test_invariant_with_bootstrap():
     fdp_power(selected_repeat, beta)
 
     np.testing.assert_array_equal(
-        model_x_knockoff.importances_[0],
-        model_x_knockoff_repeat.importances_[0],
+        model_x_knockoff.importances_[:, 0],
+        model_x_knockoff_repeat.importances_[:, 0],
     )
     assert not np.array_equal(
         model_x_knockoff.pvalues_, model_x_knockoff_repeat.pvalues_
@@ -283,6 +283,7 @@ def test_estimate_distribution(data_generator):
     assert np.all(beta[selected])
 
 
+@pytest.mark.filterwarnings("ignore:model_x_knockoff_importance is deprecated")
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
     [(100, 50, None, 10, 0, 0, 1, 10, 0)],
@@ -292,14 +293,15 @@ def test_knockoff_function_not_centered(data_generator):
     """Test function of knockoff not centered"""
     fdr = 0.2
     p = 50
+    n_repeats = 5
     X, y, beta = data_generator
     selected, importances, pvalues = model_x_knockoff_importance(
-        X, y, centered=False, n_repeats=5, random_state=0, fdr=fdr
+        X, y, centered=False, n_repeats=n_repeats, random_state=0, fdr=fdr
     )
     fdp_power(selected, beta)
     assert selected.shape == (p,)
-    assert importances.shape == (5, p)
-    assert pvalues.shape == (5, p)
+    assert importances.shape == (p, n_repeats)
+    assert pvalues.shape == (p, n_repeats)
 
 
 @pytest.mark.parametrize(
@@ -401,14 +403,8 @@ def test_error_lasso_statistic_with_sampling(data_generator):
         model_x_knockoff.fit_importance(X, y)
 
 
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(300, 20, None, 5, 0.0, 42, 1.0, np.inf, 0.0)],
-    ids=["default data"],
-)
-def test_unfitted_importance(data_generator):
+def test_unfitted_importance():
     """Test importance method with unfitted model"""
-    X, y, _ = data_generator
     model_x_knockoff = ModelXKnockoff(
         n_repeats=5,
         ko_generator=GaussianKnockoffs(
@@ -418,24 +414,7 @@ def test_unfitted_importance(data_generator):
     )
 
     with pytest.raises(NotFittedError):
-        model_x_knockoff.importance(X, y)
-
-
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(300, 20, None, 5, 0.0, 42, 1.0, np.inf, 0.0)],
-    ids=["default data"],
-)
-@pytest.mark.filterwarnings("error:Dimensions of")
-def test_importance_dimension_swap_warning(data_generator):
-    """Test that a DeprecationWarning is issued at importance call."""
-    X, y, _ = data_generator
-    model_x_knockoff = ModelXKnockoff().fit(X, y)
-    with pytest.raises(
-        DeprecationWarning,
-        match=r"Dimensions of 'importances_' and 'pvalues_'",
-    ):
-        model_x_knockoff.importance(X, y)
+        model_x_knockoff.importance()
 
 
 def test_hidimstat_tags():

@@ -83,8 +83,6 @@ git_root_url = "https://github.com/mind-inria/hidimstat"
 #
 # We avoid duplicating the information, but we do not use symlinks to be
 # able to build the docs on Windows
-shutil.copyfile("../../CONTRIBUTING.rst", "../src/dev/CONTRIBUTING.rst")
-shutil.copyfile("../../CONTRIBUTOR.rst", "../src/dev/CONTRIBUTORS.rst")
 shutil.copyfile("../../CHANGELOG.rst", "../src/whats_news/CHANGELOG.rst")
 
 # -- General configuration ---------------------------------------------------
@@ -95,6 +93,7 @@ shutil.copyfile("../../CHANGELOG.rst", "../src/whats_news/CHANGELOG.rst")
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = [
+    "matplotlib.sphinxext.plot_directive",
     "sphinx.ext.autodoc",
     "sphinx.ext.autosummary",
     "sphinx.ext.doctest",
@@ -239,6 +238,14 @@ sphinx_gallery_conf = {
     },
     "remove_config_comments": True,
 }
+
+# -- Options for plot directive ----------------------------------------------
+plot_include_source = True  # show the code next to the figure
+plot_html_show_source_link = False
+plot_formats = [("png", 150)]
+plot_pre_code = (
+    "import numpy as np\nimport pandas as pd\nimport matplotlib.pyplot as plt"
+)
 
 
 # -- Intersphinx configuration -----------------------------------------------

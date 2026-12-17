@@ -17,8 +17,11 @@ Each entry is tagged with one of the following categories:
 .. _changelog:
 .. include:: CHANGELOG.rst
 
-.. _v0.4.0:
+.. _v0.5.0:
 .. _latest_version:
+.. include:: v0.5.0.rst
+
+.. _v0.4.0:
 .. include:: v0.4.0.rst
 
 .. _v0.3.1:
@@ -31,6 +34,7 @@ Each entry is tagged with one of the following categories:
   :hidden:
   :maxdepth: 1
 
+  v0.5.0
   v0.4.0
   v0.3.1
   v0.3.0

@@ -22,7 +22,7 @@ from hidimstat._utils.exception import InternalError
 from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat.base_perturbation import BasePerturbation
 from hidimstat.conditional_feature_importance import CFICV
-from hidimstat.statistical_tools.multiple_testing import fdp_power
+from hidimstat.statistical_tools import fdp_power
 
 
 def make_cfi(X, y, **kwargs):
@@ -732,6 +732,7 @@ def test_assert_dimension_pvalue(data_generator):
         cfi.importance(X, y)
 
 
+@pytest.mark.filterwarnings("ignore:cfi_importance is deprecated")
 @pytest.mark.parametrize(
     PARAM_NAMES,
     [(150, 200, None, 4, 0.2, 42, 1.0, 1.0, 0.0)],

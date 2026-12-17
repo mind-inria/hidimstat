@@ -2,8 +2,8 @@
 Model Interpretation: PDP vs ALE
 ================================
 
-In this notebook, we compare **Partial Dependence Plots (PDP)** and
-**Accumulated Local Effects (ALE)**.
+In this notebook, we compare Partial Dependence Plots (PDP) and
+Accumulated Local Effects (ALE).
 
 The Problem with PDP
 ^^^^^^^^^^^^^^^^^^^^
@@ -89,7 +89,7 @@ from hidimstat.visualization import ALE, PDP
 
 # 1. Partial Dependence Plot (PDP)
 pdp = PDP(model, feature_names=X.columns)
-pdp_axes = pdp.plot(X_test, features=1)
+pdp_axes = pdp.plot(X_test.to_numpy(), features=1)
 
 # 2. ALE Plot
 ale = ALE(model, feature_names=X.columns)

@@ -16,10 +16,10 @@ from sklearn.utils.estimator_checks import parametrize_with_checks
 from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat.desparsified_lasso import (
     DesparsifiedLasso,
+    _reid,
     desparsified_lasso_importance,
-    reid,
 )
-from hidimstat.statistical_tools.multiple_testing import fdp_power
+from hidimstat.statistical_tools import fdp_power
 
 ESTIMATORS_TO_CHECK = [DesparsifiedLasso(confidence=0.9, random_state=0)]
 
@@ -194,17 +194,6 @@ def test_check_test_attribute_before_fit():
         match=r"'test' should be on of: 'chi2', 'F'. Got: 'wrongtest'",
     ):
         dl._check_importance_attributes()
-
-
-@pytest.mark.filterwarnings(r"error:'epsilon_pvalue' is deprecated")
-def test_check_epsilon_pvalue_attribute_deprecation_before_fit():
-    """Test checks on test attribute before fitting."""
-    dl = DesparsifiedLasso(estimator=LassoCV())
-
-    with pytest.raises(
-        DeprecationWarning, match=r"'epsilon_pvalue' is deprecated"
-    ):
-        dl._check_fit_attributes()
 
 
 ###########################################################################################
@@ -416,6 +405,9 @@ def test_exception(data_generator):
 
 
 @ignore_warnings(category=UserWarning)
+@pytest.mark.filterwarnings(
+    "ignore:desparsified_lasso_importance is deprecated"
+)
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
     [(52, 50, None, 1, 0.0, 10, 1, 50, 0)],
@@ -442,7 +434,7 @@ def test_reid_no_structure_with_support(data_generator):
     residual = lasso_cv.predict(X) - y
 
     # max_iter=1 to get a better coverage
-    sigma_hat = reid(lasso_cv.coef_, residual, tolerance=1e-3)
+    sigma_hat = _reid(lasso_cv.coef_, residual, tolerance=1e-3)
     expected_sigma = support_size / signal_noise_ratio
     error_relative = np.abs(sigma_hat - expected_sigma) / expected_sigma
     assert error_relative < 0.3
@@ -459,7 +451,7 @@ def test_reid_no_structure_with_no_support(data_generator):
     lasso_cv = LassoCV(n_jobs=1).fit(X, y)
     residual = lasso_cv.predict(X) - y
 
-    sigma_hat = reid(lasso_cv.coef_, residual)
+    sigma_hat = _reid(lasso_cv.coef_, residual)
     expected_sigma = 1.0  # when there is no signal, the variance is 1.0
     error_relative = np.abs(sigma_hat - expected_sigma) / expected_sigma
     assert error_relative < 0.2
@@ -488,7 +480,7 @@ def test_group_reid(data_generator):
     residual = lasso_cv.predict(X) - y
 
     # max_iter=1 to get a better coverage
-    cov_hat = reid(
+    cov_hat = _reid(
         lasso_cv.coef_,
         residual,
         multioutput=True,
@@ -497,7 +489,7 @@ def test_group_reid(data_generator):
     error_relative = np.abs(cov_hat - cov) / cov
     assert np.max(error_relative) < 0.3
 
-    cov_hat = reid(
+    cov_hat = _reid(
         lasso_cv.coef_,
         residual,
         multioutput=True,
@@ -506,7 +498,7 @@ def test_group_reid(data_generator):
     error_relative = np.abs(cov_hat - cov) / cov
     assert np.max(error_relative) < 0.3
 
-    cov_hat = reid(
+    cov_hat = _reid(
         lasso_cv.coef_,
         residual,
         multioutput=True,
@@ -538,15 +530,15 @@ def test_group_reid_2(data_generator):
     lasso_cv = MultiTaskLassoCV().fit(X, y)
     residual = lasso_cv.predict(X) - y
 
-    cov_hat = reid(lasso_cv.coef_, residual, multioutput=True)
+    cov_hat = _reid(lasso_cv.coef_, residual, multioutput=True)
     error_relative = np.abs(cov_hat - cov) / cov
     assert np.max(error_relative) < 0.3
 
-    cov_hat = reid(lasso_cv.coef_, residual, multioutput=True, method="AR")
+    cov_hat = _reid(lasso_cv.coef_, residual, multioutput=True, method="AR")
     error_relative = np.abs(cov_hat - cov) / cov
     assert np.max(error_relative) < 0.3
 
-    cov_hat = reid(
+    cov_hat = _reid(
         lasso_cv.coef_, residual, multioutput=True, stationary=False
     )
     error_relative = np.abs(cov_hat - cov) / cov
@@ -565,11 +557,11 @@ def test_reid_exception(data_generator):
         ValueError,
         match="The AR method is not compatible with the non-stationary",
     ):
-        reid(X, y, method="AR", stationary=False, multioutput=True)
+        _reid(X, y, method="AR", stationary=False, multioutput=True)
     with pytest.raises(
         ValueError, match="The requested AR order is to high with"
     ):
-        reid(X, y, method="AR", order=1e4, multioutput=True)
+        _reid(X, y, method="AR", order=1e4, multioutput=True)
 
 
 @pytest.fixture(scope="module")

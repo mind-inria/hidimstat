@@ -64,7 +64,7 @@ X, y, beta_true, noise = multivariate_simulation(
 # the inference.
 
 from hidimstat.knockoffs import ModelXKnockoff
-from hidimstat.statistical_tools.multiple_testing import fdp_power
+from hidimstat.statistical_tools import fdp_power
 
 fdr = 0.1
 n_repeats = 25
@@ -77,8 +77,8 @@ model_x_knockoff.fit_importance(X, y)
 fdp_individual = []
 power_individual = []
 
-for i in range(model_x_knockoff.importances_.shape[0]):
-    ko_statistics = model_x_knockoff.importances_[i]
+for i in range(model_x_knockoff.importances_.shape[1]):
+    ko_statistics = model_x_knockoff.importances_[:, i]
     threshold = model_x_knockoff.knockoff_threshold(ko_statistics, fdr=fdr)
     ko_selection = ko_statistics > threshold
 

@@ -2,16 +2,16 @@ import warnings
 
 import numpy as np
 
-from hidimstat._utils.docstring import _aggregate_docstring
-from hidimstat._utils.utils import _get_array_cols, check_random_state
+from hidimstat._utils.docstring import aggregate_docstring
+from hidimstat._utils.utils import check_random_state, get_array_cols
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 
 
 class PFI(BasePerturbation):
     """
-    Permutation Feature Importance algorithm
+    Permutation Feature Importance algorithm.
 
-    This as presented in :footcite:t:`breimanRandomForests2001`.
+    This was presented in :footcite:t:`breimanRandomForests2001`.
     For each variable/group of variables, the importance is computed as the
     difference between the loss of the initial model and the loss of the model
     with the variable/group permuted.
@@ -52,6 +52,42 @@ class PFI(BasePerturbation):
         The number of jobs to run in parallel. Parallelization is done over the
         variables or groups of variables.
 
+    Attributes
+    ----------
+    estimator_ : sklearn-compatible estimator
+        The fitted estimator used for predictions.
+    feature_groups_ : dict
+        Mapping of feature groups identified during fit.
+    importances_ : ndarray (n_groups,)
+        Importance scores for each feature group.
+    score_reference_ : float
+        Score on original (non-perturbed) data.
+    score_ : dict
+        Score values for each permutation of each group.
+    pvalues_ : ndarray of shape (n_groups,)
+        P-values for importance scores.
+
+    Methods
+    -------
+    fit(X, y)
+        Fit variable importance estimator on input data.
+
+    importance(X, y)
+        Compute feature importance scores on input data.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    plot_feature_predictability(ax=None, ascending=False, feature_names=None, **seaborn_barplot_kwargs,)
+        Plot feature predictability computed by the conditional samplers as a
+        horizontal bar plot.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
+
     References
     ----------
     .. footbibliography::
@@ -87,7 +123,7 @@ class PFI(BasePerturbation):
         X_perm_j = np.array(
             [
                 rng.permutation(
-                    _get_array_cols(
+                    get_array_cols(
                         X, self._feature_groups_ids_[features_group_id]
                     )
                 )
@@ -143,7 +179,7 @@ def pfi_importance(
 
 
 # use the docstring of the class for the function
-pfi_importance.__doc__ = _aggregate_docstring(
+pfi_importance.__doc__ = aggregate_docstring(
     [
         PFI.__doc__,
         PFI.__init__.__doc__,
@@ -218,6 +254,23 @@ class PFICV(BasePerturbationCV):
     test_train_frac_ : float
         Fraction of test samples over train samples in each fold. Approximated as
         1 / (n_splits - 1).
+
+    Methods
+    -------
+    fit(X, y)
+        Fit the importance estimators on each fold of the cross-validation.
+
+    importance(X, y)
+        Compute the importance scores using cross-validation.
+
+    fit_importance(X, y)
+        Fits the model to the data and computes feature importance scores.
+        Convenience method that combines fit() and importance() into a single call.
+
+    Notes
+    -----
+    For all feature selection methods, please check the documentation of
+    `hidimstat.BaseVariableImportance`.
     """
 
     def __init__(

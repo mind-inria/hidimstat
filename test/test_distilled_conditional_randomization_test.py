@@ -13,9 +13,9 @@ from sklearn.model_selection import KFold
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
 from hidimstat import D0CRT, d0crt_importance
-from hidimstat._utils.regression import _alpha_max
+from hidimstat._utils.regression import alpha_max
 from hidimstat._utils.scenario import multivariate_simulation
-from hidimstat._utils.utils import _make_sklearn_estimator
+from hidimstat._utils.utils import make_sklearn_estimator
 
 ESTIMATORS_TO_CHECK = [
     D0CRT(estimator=LassoCV(n_jobs=1), screening_threshold=None)
@@ -34,9 +34,6 @@ def expected_failed_checks(estimator):
             "check_do_not_raise_errors_in_init_or_set_params": "TODO",
             "check_parameters_default_constructible": "TODO",
         }
-
-
-alphas_attr = "n_alphas"
 
 
 @parametrize_with_checks(
@@ -63,10 +60,11 @@ def d0crt_test_data():
     dcrt_default_parameters = {
         "estimator": LassoCV(cv=KFold(shuffle=True)),
         "screening_threshold": None,
-        "model_distillation_x": LassoCV(cv=KFold(shuffle=True)),
+        "model_distillation_x": make_sklearn_estimator(
+            LassoCV, cv=KFold(shuffle=True), n_alphas=10
+        ),
         "n_jobs": 1,
     }
-    setattr(dcrt_default_parameters["model_distillation_x"], alphas_attr, 10)
     return X, y, beta, dcrt_default_parameters
 
 
@@ -421,7 +419,7 @@ def test_dcrt_distillation_x_different(data_generator):
     """
     X, y, _ = data_generator
     d0crt = D0CRT(
-        estimator=Lasso(alpha=0.5 * _alpha_max(X, y), fit_intercept=False),
+        estimator=Lasso(alpha=0.5 * alpha_max(X, y), fit_intercept=False),
         scaled_statistics=True,
     )
     pvalue = d0crt.fit_importance(X, y)
@@ -550,23 +548,7 @@ def test_exception_not_fitted(generate_classif_data):
         _, _ = d0crt.importance(X, y)
 
 
-def test_warning_not_used_parameters(generate_classif_data):
-    """Test if an exception is raised when the method is not fitted"""
-    X, y = generate_classif_data
-    d0crt = D0CRT(
-        estimator=RandomForestClassifier(
-            n_estimators=20, random_state=2026, n_jobs=-1
-        ),
-        method="predict_proba",
-        screening_threshold=None,
-    )
-    d0crt.fit(X, y)
-    cv = KFold(n_splits=5, shuffle=True, random_state=0)
-
-    with pytest.warns(UserWarning, match="cv won't be used"):
-        _ = d0crt.fit_importance(X, y, cv=cv)
-
-
+@pytest.mark.filterwarnings("ignore:d0crt_importance is deprecated")
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
     [(100, 10, None, 10, 0, 42, 1, 0.2, 0.0)],
@@ -664,8 +646,7 @@ def test_d0crt_linear(d0crt_test_data):
     features.
     """
     X, y, beta, _ = d0crt_test_data
-    lasso_estimator = LassoCV(n_jobs=1)
-    setattr(lasso_estimator, alphas_attr, 10)
+    lasso_estimator = make_sklearn_estimator(LassoCV, n_jobs=1, n_alphas=10)
 
     d0crt = D0CRT(
         estimator=lasso_estimator,
@@ -705,14 +686,14 @@ def test_dcrt_logit(generate_binary_classif_dataset):
     """
     X, y, beta = generate_binary_classif_dataset
     dcrt = D0CRT(
-        estimator=_make_sklearn_estimator(
+        estimator=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
             max_iter=1000,
             random_state=0,
         ),
-        lasso_screening=_make_sklearn_estimator(
+        lasso_screening=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
@@ -740,7 +721,7 @@ def test_dcrt_logit_errors():
     ValueError.
     """
     dcrt = D0CRT(
-        estimator=_make_sklearn_estimator(
+        estimator=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
@@ -759,14 +740,14 @@ def test_dcrt_logit_errors():
         dcrt.fit(None, None)
 
     dcrt = D0CRT(
-        estimator=_make_sklearn_estimator(
+        estimator=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
             max_iter=1000,
             random_state=0,
         ),
-        lasso_screening=_make_sklearn_estimator(
+        lasso_screening=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(0,),
             solver="liblinear",
@@ -790,14 +771,14 @@ def test_dcrt_logit_refit(generate_binary_classif_dataset):
     """
     X, y, beta = generate_binary_classif_dataset
     dcrt = D0CRT(
-        estimator=_make_sklearn_estimator(
+        estimator=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
             max_iter=1000,
             random_state=0,
         ),
-        lasso_screening=_make_sklearn_estimator(
+        lasso_screening=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
@@ -863,14 +844,14 @@ def test_importance_sign_dcrt_logit(generate_binary_classif_dataset):
     """
     X, y, beta = generate_binary_classif_dataset
     dcrt = D0CRT(
-        estimator=_make_sklearn_estimator(
+        estimator=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
             max_iter=1000,
             random_state=0,
         ),
-        lasso_screening=_make_sklearn_estimator(
+        lasso_screening=make_sklearn_estimator(
             LogisticRegressionCV,
             l1_ratios=(1,),
             solver="liblinear",
