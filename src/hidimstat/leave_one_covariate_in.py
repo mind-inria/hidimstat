@@ -1,11 +1,8 @@
-import warnings
-
 import numpy as np
 from joblib import Parallel, delayed
 from sklearn.base import clone, is_classifier, is_regressor
 from sklearn.dummy import DummyClassifier, DummyRegressor
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import get_array_cols
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 
@@ -214,64 +211,6 @@ class LOCI(BasePerturbation):
             getattr(self, "estimator_", None) is not None
             and getattr(self, "_dummy_estimator_", None) is not None
         )
-
-
-def loci_importance(
-    estimator,
-    X,
-    y,
-    scoring=None,
-    feature_groups=None,
-    test_statistic="ttest",
-    k_best=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-    n_jobs: int = 1,
-):
-    warnings.warn(
-        "loci_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class LOCI instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = LOCI(
-        estimator=estimator,
-        scoring=scoring,
-        statistical_test=test_statistic,
-        feature_groups=feature_groups,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.importance_selection(
-        k_best=k_best,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-loci_importance.__doc__ = aggregate_docstring(
-    [
-        LOCI.__doc__,
-        LOCI.__init__.__doc__,
-        LOCI.fit_importance.__doc__,
-        LOCI.importance_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_groups,)
-    Boolean array indicating selected feature groups (True = selected).
-importances : ndarray of shape (n_groups,)
-    Feature group importance scores/test statistics.
-pvalues : ndarray of shape (n_groups,)
-    P-values computed for the marginal importance.
-""",
-)
 
 
 class LOCICV(BasePerturbationCV):

@@ -11,7 +11,7 @@ from sklearn.linear_model import (
 from sklearn.model_selection import KFold, train_test_split
 from sklearn.utils.estimator_checks import parametrize_with_checks
 
-from hidimstat import PFI, PFICV, pfi_importance
+from hidimstat import PFI, PFICV
 from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat.statistical_tools import fdp_power
 
@@ -99,36 +99,6 @@ def test_permutation_importance(data_generator):
     importance_clf = pfi.importances_
 
     assert importance_clf.shape == (X.shape[1],)
-
-
-@pytest.mark.filterwarnings("ignore:pfi_importance is deprecated")
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(100, 20, None, 4, 0, 42, 1, 10, 0)],
-    ids=["basic data"],
-)
-def test_permutation_importance_function(data_generator):
-    """Test the function of Permutation Importance algorithm on a linear scenario."""
-    X, y, important_features = data_generator
-    X_train, _, y_train, _ = train_test_split(X, y, random_state=0)
-
-    regression_model = LinearRegression()
-    regression_model.fit(X_train, y_train)
-
-    _, importance, _ = pfi_importance(
-        regression_model,
-        X,
-        y,
-        n_permutations=20,
-        scoring="mean_squared_error",
-        random_state=0,
-    )
-
-    assert importance.shape == (X.shape[1],)
-    assert (
-        importance[important_features].mean()
-        > importance[~important_features].mean()
-    )
 
 
 @pytest.fixture(scope="module")
@@ -336,9 +306,3 @@ ESTIMATORS_TO_CHECK = [
 )
 def test_check_estimator_sklearn(estimator, check):
     check(estimator)
-
-
-@pytest.mark.filterwarnings("error:pfi_importance is deprecated")
-def test_deprecation_warning():
-    with pytest.raises(DeprecationWarning, match="Please use class PFI"):
-        pfi_importance(estimator=None, X=None, y=None)

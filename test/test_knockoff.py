@@ -12,7 +12,6 @@ from sklearn.utils.estimator_checks import (
 from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat.knockoffs import (
     ModelXKnockoff,
-    model_x_knockoff_importance,
     set_alpha_max_lasso_path,
 )
 from hidimstat.samplers import GaussianKnockoffs
@@ -283,27 +282,6 @@ def test_estimate_distribution(data_generator):
     assert np.all(beta[selected])
 
 
-@pytest.mark.filterwarnings("ignore:model_x_knockoff_importance is deprecated")
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(100, 50, None, 10, 0, 0, 1, 10, 0)],
-    ids=["low samples"],
-)
-def test_knockoff_function_not_centered(data_generator):
-    """Test function of knockoff not centered"""
-    fdr = 0.2
-    p = 50
-    n_repeats = 5
-    X, y, beta = data_generator
-    selected, importances, pvalues = model_x_knockoff_importance(
-        X, y, centered=False, n_repeats=n_repeats, random_state=0, fdr=fdr
-    )
-    fdp_power(selected, beta)
-    assert selected.shape == (p,)
-    assert importances.shape == (p, n_repeats)
-    assert pvalues.shape == (p, n_repeats)
-
-
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
     [(200, 50, None, 10, 0, 42, 1, 10, 0)],
@@ -437,14 +415,6 @@ def test_preconfigure_LassoCV(rng):
             n_features=10,
             y=rng.random(10),
         )
-
-
-@pytest.mark.filterwarnings("error:model_x_knockoff_importance is deprecated")
-def test_deprecation_warning():
-    with pytest.raises(
-        DeprecationWarning, match="Please use class ModelXKnockoff"
-    ):
-        model_x_knockoff_importance(estimator=None, X=None, y=None)
 
 
 @pytest.mark.filterwarnings("error:For p-values, the fdr control")

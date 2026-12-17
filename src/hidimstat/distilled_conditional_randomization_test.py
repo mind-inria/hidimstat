@@ -15,7 +15,6 @@ from sklearn.linear_model import (
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_X_y
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
     check_random_state,
     check_vim_predict_method,
@@ -909,96 +908,3 @@ def _run_lasso_screening(
         >= np.percentile(np.abs(lasso_model.coef_), 100 - screening_threshold)
     ).flatten()
     return selection_set, lasso_model
-
-
-def d0crt_importance(
-    estimator,
-    X,
-    y,
-    method="predict",
-    estimated_coef=None,
-    sigma_X=None,
-    lasso_screening=make_sklearn_estimator(
-        LassoCV,
-        alphas=10,
-        tol=1e-6,
-        fit_intercept=False,
-        random_state=0,
-    ),
-    model_distillation_x=make_sklearn_estimator(
-        LassoCV,
-        alphas=10,
-        n_jobs=1,
-        random_state=0,
-    ),
-    refit=False,
-    screening_threshold=10,
-    centered=True,
-    n_jobs=1,
-    joblib_verbose=0,
-    fit_y=False,
-    scaled_statistics=False,
-    random_state=None,
-    reuse_screening_model=True,
-    k_lowest=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-    alternative_hypothesis=False,
-):
-    warnings.warn(
-        "d0crt_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class D0CRT instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = D0CRT(
-        estimator=estimator,
-        method=method,
-        estimated_coef=estimated_coef,
-        sigma_X=sigma_X,
-        lasso_screening=lasso_screening,
-        model_distillation_x=model_distillation_x,
-        refit=refit,
-        screening_threshold=screening_threshold,
-        centered=centered,
-        n_jobs=n_jobs,
-        joblib_verbose=joblib_verbose,
-        fit_y=fit_y,
-        scaled_statistics=scaled_statistics,
-        reuse_screening_model=reuse_screening_model,
-        random_state=random_state,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.pvalue_selection(
-        k_lowest=k_lowest,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-        alternative_hypothesis=alternative_hypothesis,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-d0crt_importance.__doc__ = aggregate_docstring(
-    [
-        D0CRT.__doc__,
-        D0CRT.__init__.__doc__,
-        D0CRT.fit_importance.__doc__,
-        D0CRT.pvalue_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_features,)
-    Boolean array indicating selected features (True = selected)
-importances : ndarray of shape (n_features,)
-    Feature importance scores/test statistics. For features not selected
-    during screening, scores are set to 0.
-pvalues : ndarray of shape (n_features,)
-    Two-sided p-values for each feature under Gaussian null hypothesis.
-    For features not selected during screening, p-values are set to 1.
-""",
-)

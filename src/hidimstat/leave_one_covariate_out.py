@@ -1,9 +1,6 @@
-import warnings
-
 from joblib import Parallel, delayed
 from sklearn.base import clone
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
     get_array_cols,
 )
@@ -167,64 +164,6 @@ class LOCO(BasePerturbation):
             getattr(self, "estimator_", None) is not None
             and getattr(self, "_list_estimators", None) is not None
         )
-
-
-def loco_importance(
-    estimator,
-    X,
-    y,
-    scoring=None,
-    feature_groups=None,
-    test_statistic="ttest",
-    k_best=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-    n_jobs: int = 1,
-):
-    warnings.warn(
-        "loco_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class LOCO instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = LOCO(
-        estimator=estimator,
-        scoring=scoring,
-        statistical_test=test_statistic,
-        feature_groups=feature_groups,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.importance_selection(
-        k_best=k_best,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-loco_importance.__doc__ = aggregate_docstring(
-    [
-        LOCO.__doc__,
-        LOCO.__init__.__doc__,
-        LOCO.fit_importance.__doc__,
-        LOCO.importance_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_groups,)
-    Boolean array indicating selected feature groups (True = selected).
-importances : ndarray of shape (n_groups,)
-    Feature group importance scores/test statistics.
-pvalues : ndarray of shape (n_groups,)
-    None because there is no p-value for this method.
-""",
-)
 
 
 class LOCOCV(BasePerturbationCV):

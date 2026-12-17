@@ -1,12 +1,9 @@
-import warnings
-
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
 from sklearn.base import BaseEstimator, clone
 from sklearn.linear_model import LogisticRegressionCV, RidgeCV
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import get_array_cols
 from hidimstat.base_perturbation import BasePerturbation, BasePerturbationCV
 from hidimstat.samplers.conditional_sampling import ConditionalSampler
@@ -384,76 +381,6 @@ class CFI(BasePerturbation):
         return hasattr(self, "fitted_samplers_") and all(
             m.model is not None for m in self.fitted_samplers_
         )
-
-
-def cfi_importance(
-    estimator,
-    X,
-    y,
-    scoring="mean_squared_error",
-    n_permutations: int = 50,
-    imputation_model_continuous=RidgeCV(),
-    imputation_model_categorical=LogisticRegressionCV(l1_ratios=(0,)),
-    feature_groups=None,
-    feature_types="auto",
-    categorical_max_cardinality: int = 10,
-    test_statistic="ttest",
-    k_best=None,
-    percentile=None,
-    threshold_max=None,
-    threshold_min=None,
-    random_state: int | None = None,
-    n_jobs: int = 1,
-):
-    warnings.warn(
-        "cfi_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class CFI instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = CFI(
-        estimator=estimator,
-        scoring=scoring,
-        n_permutations=n_permutations,
-        imputation_model_continuous=imputation_model_continuous,
-        imputation_model_categorical=imputation_model_categorical,
-        feature_groups=feature_groups,
-        feature_types=feature_types,
-        categorical_max_cardinality=categorical_max_cardinality,
-        statistical_test=test_statistic,
-        random_state=random_state,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.importance_selection(
-        k_best=k_best,
-        percentile=percentile,
-        threshold_max=threshold_max,
-        threshold_min=threshold_min,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-cfi_importance.__doc__ = aggregate_docstring(
-    [
-        CFI.__doc__,
-        CFI.__init__.__doc__,
-        CFI.fit_importance.__doc__,
-        CFI.importance_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_groups,)
-    Boolean array indicating selected feature groups (True = selected)
-importances : ndarray of shape (n_groups,)
-    Feature group importance scores/test statistics.
-pvalues : ndarray of shape (n_groups,)
-    P-values for importance scores.
-""",
-)
 
 
 class CFICV(BasePerturbationCV):
