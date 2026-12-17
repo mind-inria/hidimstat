@@ -23,19 +23,6 @@ class LOCI(BasePerturbation):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict", and
-        "predict_proba".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     statistical_test : callable or str, default="ttest"
         Statistical test function for computing p-values of importance scores.
     feature_groups: dict or None, default=None
@@ -94,8 +81,6 @@ class LOCI(BasePerturbation):
         self,
         estimator,
         scoring=None,
-        method=None,
-        loss=None,
         statistical_test="ttest",
         feature_groups=None,
         n_jobs: int = 1,
@@ -103,8 +88,6 @@ class LOCI(BasePerturbation):
         super().__init__(
             estimator=estimator,
             scoring=scoring,
-            method=method,
-            loss=loss,
             statistical_test=statistical_test,
             feature_groups=feature_groups,
             n_jobs=n_jobs,
@@ -187,7 +170,7 @@ class LOCI(BasePerturbation):
         score: float
             The score of the underlying estimator on the data.
         """
-        return self.scoring(self._dummy_estimator_, X, y)
+        return self.scoring_(self._dummy_estimator_, X, y)
 
     def _compute_score_difference(self):
         """
@@ -217,7 +200,7 @@ class LOCI(BasePerturbation):
         # Since we don't have access to column names, we use the member _feature_groups_ids_
         X_j = get_array_cols(X, self._feature_groups_ids_[features_group_id])
 
-        scoring_loci = self.scoring(
+        scoring_loci = self.scoring_(
             self._list_estimators[features_group_id], X_j, y
         )
 
@@ -246,19 +229,6 @@ class LOCICV(BasePerturbationCV):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict",
-        "predict_proba", "decision_function", "transform".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     feature_groups: dict or None, default=None
         A dictionary where the keys are the group names and the values are the
         list of column names corresponding to each features group. If None,
@@ -304,16 +274,12 @@ class LOCICV(BasePerturbationCV):
         estimators,
         cv,
         scoring=None,
-        method=None,
-        loss=None,
         statistical_test="nb-ttest",
         feature_groups=None,
         n_jobs=1,
     ):
         super().__init__(estimators, cv, statistical_test, n_jobs)
         self.scoring = scoring
-        self.method = method
-        self.loss = loss
         self.feature_groups = feature_groups
 
     def _fit_single_split(self, estimator, X_train, y_train):

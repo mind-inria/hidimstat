@@ -22,19 +22,6 @@ class CFI(BasePerturbation):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict", and
-        "predict_proba".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     n_permutations : int, default=50
         The number of permutations to perform. For each variable/group of variables,
         the mean of the losses over the `n_permutations` is computed.
@@ -120,8 +107,6 @@ class CFI(BasePerturbation):
         self,
         estimator,
         scoring=None,
-        method=None,
-        loss=None,
         n_permutations: int = 50,
         imputation_model_continuous=RidgeCV(),
         imputation_model_categorical=LogisticRegressionCV(l1_ratios=(0,)),
@@ -135,8 +120,6 @@ class CFI(BasePerturbation):
         super().__init__(
             estimator=estimator,
             scoring=scoring,
-            method=method,
-            loss=loss,
             n_permutations=n_permutations,
             statistical_test=statistical_test,
             n_jobs=n_jobs,
@@ -416,19 +399,6 @@ class CFICV(BasePerturbationCV):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict",
-        "predict_proba", "decision_function", "transform".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     n_permutations : int, default=50
         The number of permutations to perform. For each variable/group of variables,
         the mean of the losses over the `n_permutations` is computed.
@@ -494,8 +464,6 @@ class CFICV(BasePerturbationCV):
         cv,
         statistical_test="nb-ttest",
         scoring="mean_squared_error",
-        method=None,
-        loss=None,
         n_permutations=50,
         imputation_model_continuous=RidgeCV(),
         imputation_model_categorical=LogisticRegressionCV(l1_ratios=(0,)),
@@ -507,8 +475,6 @@ class CFICV(BasePerturbationCV):
     ):
         super().__init__(estimators, cv, statistical_test, n_jobs)
         self.scoring = scoring
-        self.method = method
-        self.loss = loss
         self.n_permutations = n_permutations
         self.imputation_model_continuous = imputation_model_continuous
         self.imputation_model_categorical = imputation_model_categorical
@@ -522,8 +488,6 @@ class CFICV(BasePerturbationCV):
         cfi = CFI(
             estimator=estimator,
             scoring=self.scoring,
-            method=self.method,
-            loss=self.loss,
             n_permutations=self.n_permutations,
             imputation_model_continuous=self.imputation_model_continuous,
             imputation_model_categorical=self.imputation_model_categorical,

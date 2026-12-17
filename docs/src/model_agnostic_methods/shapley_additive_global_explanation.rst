@@ -136,8 +136,7 @@ following example illustrates the use of SAGE on a classification task::
     >>> sage = SAGE(
     ...     estimator=model,
     ...     imputation="marginal",
-    ...     loss=log_loss,
-    ...     method="predict_proba",
+    ...     scoring="log_loss",
     ... )
     >>> sage = sage.fit(X_train, y_train)
     >>> importance = sage.importance(X_test, y_test)

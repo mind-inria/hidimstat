@@ -73,11 +73,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         Confidence level for intervals.
     distribution : str, default='norm'
         Distribution for p-values, only 'norm' supported.
-    epsilon_pvalue : float, default=1e-14
-        Small constant to avoid numerical issues.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0.
     test : {'chi2', 'F'}, default='chi2'
         Test statistic for p-values:
         - 'chi2': Chi-squared test (large samples)
@@ -151,7 +146,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         # parameters for tests
         confidence=0.95,
         distribution="norm",
-        epsilon_pvalue=1e-14,
         test="chi2",
         covariance=None,
         # parameters for optimization
@@ -177,7 +171,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         # parameters for test
         self.confidence = confidence
         self.distribution = distribution
-        self.epsilon_pvalue = epsilon_pvalue
         self.covariance = covariance
         self.test = test
         # parameters for optimization
@@ -249,12 +242,6 @@ class DesparsifiedLasso(BaseVariableImportance):
             self.covariance, np.ndarray
         ):
             raise TypeError("'covariance' needs to be a np.ndarray.")
-
-        warnings.warn(
-            "'epsilon_pvalue' is deprecated and will be removed in 0.6.0",
-            DeprecationWarning,
-            stacklevel=2,
-        )
 
     def fit(self, X, y):
         """
