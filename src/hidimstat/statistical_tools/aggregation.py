@@ -1,3 +1,5 @@
+import warnings
+
 import numpy as np
 
 
@@ -12,9 +14,13 @@ def quantile_aggregation(pvals, gamma=0.5, adaptive=False):
 
     Parameters
     ----------
-    pvals : ndarray of shape (n_sampling*2, n_test)
+    pvals : ndarray of shape (n_repeats, n_pvalues)
         Matrix of p-values to aggregate. Each row represents a sampling instance
         and each column a hypothesis test.
+
+        .. deprecated: 0.6.0
+            The dimensions of the input (n_repeats, n_pvalues) is deprecated,
+            and dimensions will be swapped in 0.7.0 for global API consistency.
     gamma : float, default=0.5
         Quantile level for aggregation. Must be in range (0,1].
     adaptive : bool, default=False
@@ -23,7 +29,7 @@ def quantile_aggregation(pvals, gamma=0.5, adaptive=False):
 
     Returns
     -------
-    ndarray of shape (n_test,)
+    ndarray of shape (n_pvalues,)
         Vector of aggregated p-values, one for each hypothesis test.
 
     References
@@ -43,6 +49,13 @@ def quantile_aggregation(pvals, gamma=0.5, adaptive=False):
     if gamma <= 0 or gamma > 1:
         raise ValueError("gamma should be between 0 and 1.")
 
+    warnings.warn(
+        "The dimensions of the input (n_repeats, n_pvalues) is deprecated"
+        ", and dimensions will be swapped in 0.7.0.",
+        DeprecationWarning,
+        stacklevel=2,
+    )
+
     if adaptive:
         return _adaptive_quantile_aggregation(pvals, gamma)
     else:
@@ -57,7 +70,7 @@ def _fixed_quantile_aggregation(pvals, gamma=0.5):
 
     Parameters
     ----------
-    pvals : 2D ndarray (n_sampling*2, n_test)
+    pvals : 2D ndarray (n_repeats, n_pvalues)
         p-value
 
     gamma : float
@@ -65,7 +78,7 @@ def _fixed_quantile_aggregation(pvals, gamma=0.5):
 
     Returns
     -------
-    pvalue aggregate: 1D ndarray (n_tests, )
+    pvalue aggregate: 1D ndarray (n_pvalues,)
         Vector of aggregated p-values
 
     References
@@ -85,14 +98,14 @@ def _adaptive_quantile_aggregation(pvals, gamma_min=0.05):
 
     Parameters
     ----------
-    pvals : 2D ndarray (n_sampling*2, n_test)
+    pvals : 2D ndarray (n_repeats, n_pvalues)
         p-value
     gamma_min : float, default=0.05
         Minimum percentile value for adaptive aggregation
 
     Returns
     -------
-    pvalue aggregate: 1D ndarray (n_tests, )
+    pvalue aggregate: 1D ndarray (n_pvalues,)
         Vector of aggregated p-values
 
     References
