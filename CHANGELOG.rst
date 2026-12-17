@@ -18,3 +18,4 @@ Changes
 -------
 
 - :bdg-warning:`API` removing deprecated ``loss`` and ``method`` parameters of ``BasePerturbation`` (sub)classes (:gh:`895` by `Marc Hulcelle`_).
+- :bdg-warning:`API` removed deprecated parameters of ``DesparsifiedLasso``, ``ModelXKnockoff``, and ``D0CRT`` (:gh:`897` by `Marc Hulcelle`_).
