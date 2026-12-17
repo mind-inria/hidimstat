@@ -356,10 +356,11 @@ class DesparsifiedLasso(BaseVariableImportance):
 
         # Computing the degrees of freedom adjustment
         if self.dof_ajdustement:
-            coefficient_max = np.max(np.abs(self.estimator_.coef_))
-            support = np.sum(
-                np.abs(self.estimator_.coef_) > 0.01 * coefficient_max
-            )
+            # This makes the coefficients a consistent 2D array (n_tasks, n_features)
+            # for both single and multi-task cases.
+            coef = np.atleast_2d(self.estimator_.coef_)
+            coef_norm = np.max(np.abs(coef), axis=0)
+            support = np.sum(coef_norm > 0.01 * coef_norm.max())
             support = min(support, self.n_samples_ - 1)
             dof_factor = self.n_samples_ / (self.n_samples_ - support)
         else:
