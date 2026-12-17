@@ -134,7 +134,7 @@ class DesparsifiedLasso(BaseVariableImportance):
         dof_ajdustement=False,
         # parameters for model_x
         model_x=None,
-        preconfigure_model_x_path=True,
+        preconfigure_model_x_path=False,
         alpha_max_fraction=0.01,
         random_state=None,
         save_model_x=False,

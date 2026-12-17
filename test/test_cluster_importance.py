@@ -306,7 +306,6 @@ def test_cluvi_temporal():
         cluvi = ClusterImportance(
             vim=DesparsifiedLasso(
                 estimator=MultiTaskLassoCV(max_iter=1000),
-                dof_ajdustement=True,
             ),
             clustering=ward,
         )
