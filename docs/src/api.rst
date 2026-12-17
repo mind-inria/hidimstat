@@ -55,21 +55,6 @@ Feature Selection Classes
    ~feature_selection.PValueSelect
    ~feature_selection.SelectTopK
 
-Feature Importance functions
-============================
-
-.. autosummary::
-   :toctree: ./generated/api/class/
-   :template: function.rst
-
-   cfi_importance
-   d0crt_importance
-   desparsified_lasso_importance
-   model_x_knockoff_importance
-   loci_importance
-   loco_importance
-   pfi_importance
-
 Visualization
 =============
 

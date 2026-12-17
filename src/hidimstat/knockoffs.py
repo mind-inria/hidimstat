@@ -9,7 +9,6 @@ from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_is_fitted
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
     check_random_state,
     find_stack_level,
@@ -115,27 +114,16 @@ class ModelXKnockoff(BaseVariableImportance):
         Fitted attribute `estimator`.
     estimators_ : list of estimators
         List of fitted estimators on the concatenated design matrices for each repeat.
-    importances_ : ndarray, shape (n_repeats, n_features)
+    importances_ : ndarray, shape (n_features, n_repeats)
         Knockoff statistics :math:`W_j` for each original feature across repetitions.
-
-        .. warning::
-            Shape will change to (n_features, n_repeats) in version 0.6.0
-    pvalues_ : ndarray, shape (n_repeats, n_features)
+    pvalues_ : ndarray, shape (n_features, n_repeats)
         Empirical p-values for each repeat.
-
-        .. warning::
-            Shape will change to (n_features, n_repeats) in version 0.6.0
     threshold_fdr_ : float
         Threshold computed by the FDR selection procedure.
     aggregated_pval_ : ndarray or None
         Aggregated p-values (when using p-value aggregation).
     aggregated_eval_ : ndarray or None
         Aggregated e-values (when using e-value aggregation).
-    n_features : int
-        Number of features on chich the model was fitted.
-
-        .. deprecated:: 0.5.0
-            Duplicate attribute will be removed in 0.6.0. Please use `n_features_in` instead.
     n_features_in_ : int
         Number of features on which the model was fitted.
     ko_generator_: hidimstat.samplers.GaussianKnockoff
@@ -235,12 +223,6 @@ class ModelXKnockoff(BaseVariableImportance):
 
         rng = check_random_state(self.random_state)
 
-        warnings.warn(
-            "Attribute `n_features_` is deprecated and will be removed"
-            "in v0.6.0. Please use `n_features_in_` instead.",
-            stacklevel=2,
-        )
-
         X_ = StandardScaler().fit_transform(X) if self.centered else X
 
         if self.ko_generator is None:
@@ -271,7 +253,7 @@ class ModelXKnockoff(BaseVariableImportance):
             )
             for i, spawned_rng in enumerate(rng.spawn(self.n_repeats))
         )
-        self.n_features_ = X.shape[1]
+
         return self
 
     def importance(self, X=None, y=None):
@@ -292,7 +274,7 @@ class ModelXKnockoff(BaseVariableImportance):
 
         Returns
         -------
-        importances_ : ndarray of shape (n_repeats, n_features)
+        importances_ : ndarray of shape (n_features, n_repeats)
             Knockoff statistics :math:`W_j` for each original feature across repetitions.
 
         Notes
@@ -301,12 +283,6 @@ class ModelXKnockoff(BaseVariableImportance):
         and computes test statistics comparing original features against their knockoffs.
         When n_repeats > 1, multiple sets of knockoffs are generated and results are averaged.
         """
-        warnings.warn(
-            r"Dimensions of 'importances_' and 'pvalues_' attributes will be swapped in 0.6.0 "
-            "for global API consistency.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
         if X is not None:
             warnings.warn("X won't be used", stacklevel=find_stack_level())
         if y is not None:
@@ -314,14 +290,14 @@ class ModelXKnockoff(BaseVariableImportance):
         check_is_fitted(self)
 
         self.importances_ = self.lasso_coefficient_difference_statistic(
-            self.estimators_, self.n_features_
+            self.estimators_, self.n_features_in_
         )
         self.pvalues_ = np.array(
             [
-                self._empirical_knockoff_pval(self.importances_[i])
+                self._empirical_knockoff_pval(self.importances_[:, i])
                 for i in range(self.n_repeats)
             ]
-        )
+        ).T
         return self.importances_
 
     def fdr_selection(
@@ -372,11 +348,11 @@ class ModelXKnockoff(BaseVariableImportance):
         """
         self._check_importance()
 
-        if self.importances_.shape[0] == 1:
+        if self.importances_.shape[1] == 1:
             self.threshold_fdr_ = self.knockoff_threshold(
                 self.importances_, fdr=fdr
             )
-            selected = self.importances_[0] >= self.threshold_fdr_
+            selected = self.importances_[:, 0] >= self.threshold_fdr_
         elif not evalues:
             if fdr_control == "ebh":
                 warnings.warn(
@@ -386,14 +362,9 @@ class ModelXKnockoff(BaseVariableImportance):
                     stacklevel=2,
                 )
                 fdr_control = "bhq"
-            pvalues = np.array(
-                [
-                    self._empirical_knockoff_pval(self.importances_[i])
-                    for i in range(self.importances_.shape[0])
-                ]
-            )
+
             self.aggregated_pval_ = quantile_aggregation(
-                pvalues, gamma=gamma, adaptive=adaptive_aggregation
+                self.pvalues_.T, gamma=gamma, adaptive=adaptive_aggregation
             )
             self.threshold_fdr_ = fdr_threshold(
                 self.aggregated_pval_,
@@ -412,8 +383,8 @@ class ModelXKnockoff(BaseVariableImportance):
                 )
                 fdr_control = "ebh"
             evalues = []
-            for i in range(self.importances_.shape[0]):
-                test_score = self.importances_[i]
+            for i in range(self.importances_.shape[1]):
+                test_score = self.importances_[:, i]
                 ko_threshold = self.knockoff_threshold(test_score, fdr=fdr)
                 evalues.append(
                     self._empirical_knockoff_eval(test_score, ko_threshold)
@@ -493,7 +464,7 @@ class ModelXKnockoff(BaseVariableImportance):
 
         Returns
         -------
-        test_statistic : ndarray, shape (n_repeats, n_features)
+        test_statistic : ndarray, shape (n_features, n_repeats)
             Knockoff statistics :math:`W_j` for each original feature across repetitions. The number
             of repeats corresponds to the length of the estimators list.
         """
@@ -514,7 +485,7 @@ class ModelXKnockoff(BaseVariableImportance):
             )
             test_statistic_list.append(statistic_tmp)
 
-        test_statistic = np.array(test_statistic_list)
+        test_statistic = np.array(test_statistic_list).T
         return test_statistic
 
     @staticmethod
@@ -622,71 +593,3 @@ class ModelXKnockoff(BaseVariableImportance):
         tags = super().__sklearn_tags__()
         tags.needs_importance_data = False
         return tags
-
-
-def model_x_knockoff_importance(
-    X,
-    y,
-    estimator=LassoCV(max_iter=200000),
-    ko_generator=GaussianKnockoffs(),
-    n_repeats=1,
-    centered=True,
-    random_state=None,
-    preconfigure_lasso_path=True,
-    joblib_verbose=0,
-    n_jobs=1,
-    fdr=0.1,
-    fdr_control="bhq",
-    evalues=False,
-    reshaping_function=None,
-    adaptive_aggregation=False,
-    gamma=0.5,
-):
-    warnings.warn(
-        "model_x_knockoff_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class ModelXKnockoff instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = ModelXKnockoff(
-        ko_generator=ko_generator,
-        n_repeats=n_repeats,
-        centered=centered,
-        estimator=estimator,
-        preconfigure_lasso_path=preconfigure_lasso_path,
-        random_state=random_state,
-        joblib_verbose=joblib_verbose,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selected = methods.fdr_selection(
-        fdr=fdr,
-        fdr_control=fdr_control,
-        evalues=evalues,
-        reshaping_function=reshaping_function,
-        adaptive_aggregation=adaptive_aggregation,
-        gamma=gamma,
-    )
-    return selected, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-model_x_knockoff_importance.__doc__ = aggregate_docstring(
-    [
-        ModelXKnockoff.__doc__,
-        ModelXKnockoff.__init__.__doc__,
-        ModelXKnockoff.fit_importance.__doc__,
-        ModelXKnockoff.fdr_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection: binary array-like of shape (n_features)
-    Binary array of the selected features
-importance : array-like of shape (n_features)
-    The computed feature importance scores.
-pvalues : array-like of shape (n_features)
-    The computed significant of feature for the prediction.
-""",
-)

@@ -17,7 +17,6 @@ from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat.desparsified_lasso import (
     DesparsifiedLasso,
     _reid,
-    desparsified_lasso_importance,
 )
 from hidimstat.statistical_tools import fdp_power
 
@@ -29,8 +28,6 @@ def expected_failed_checks(estimator):
         return {"check_fit2d_1feature": "TODO"}
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 @parametrize_with_checks(
     estimators=ESTIMATORS_TO_CHECK,
@@ -198,22 +195,9 @@ def test_check_test_attribute_before_fit():
         dl._check_importance_attributes()
 
 
-@pytest.mark.filterwarnings(r"error:'epsilon_pvalue' is deprecated")
-def test_check_epsilon_pvalue_attribute_deprecation_before_fit():
-    """Test checks on test attribute before fitting."""
-    dl = DesparsifiedLasso(estimator=LassoCV())
-
-    with pytest.raises(
-        DeprecationWarning, match=r"'epsilon_pvalue' is deprecated"
-    ):
-        dl._check_fit_attributes()
-
-
 ###########################################################################################
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 def test_desparsified_lasso(rng):
     """
@@ -300,8 +284,6 @@ def test_desparsified_lasso(rng):
     assert np.mean(powr_dof_list) >= 0.8 - test_tol
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 def test_desparsified_group_lasso(rng):
     """
@@ -386,8 +368,6 @@ def test_desparsified_group_lasso(rng):
     assert np.mean(power_ftest_list) >= 0.8 - test_tol
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
     [(50, 100, 10, 2, 0, 42, 1, 50, 0.9)],
@@ -421,23 +401,6 @@ def test_exception(data_generator):
         desparsified_lasso.importance(X=X)
     with pytest.warns(Warning, match="y won't be used."):
         desparsified_lasso.importance(y=y)
-
-
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
-@ignore_warnings(category=UserWarning)
-@pytest.mark.filterwarnings(
-    "ignore:desparsified_lasso_importance is deprecated"
-)
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(52, 50, None, 1, 0.0, 10, 1, 50, 0)],
-    ids=["n close to p"],
-)
-def test_function_not_center(data_generator):
-    """Test function when the data don't need to be centered"""
-    X, y, _ = data_generator
-    desparsified_lasso_importance(X, y, centered=False)
 
 
 @pytest.mark.parametrize(
@@ -608,8 +571,6 @@ def dl_y1d_test_data():
     return X, y, dl
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 def test_dl_repeatibility(dl_y1d_test_data):
     """
@@ -626,8 +587,6 @@ def test_dl_repeatibility(dl_y1d_test_data):
     assert np.array_equal(importance, importance_repeat)
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 def test_dl_randomness_with_none(dl_y1d_test_data):
     """
@@ -655,8 +614,6 @@ def test_dl_randomness_with_none(dl_y1d_test_data):
     assert not np.array_equal(importance, importance_repro)
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 def test_dl_reproducibility_with_integer(dl_y1d_test_data):
     """
@@ -679,8 +636,6 @@ def test_dl_reproducibility_with_integer(dl_y1d_test_data):
     assert np.array_equal(importance, importance_repro)
 
 
-# TODO: remove this in v0.6.0
-@pytest.mark.filterwarnings("ignore:'epsilon_pvalue' is deprecated")
 @ignore_warnings(category=UserWarning)
 def test_dl_reproducibility_with_rng(dl_y1d_test_data):
     """
@@ -714,13 +669,3 @@ def test_hidimstat_tags():
     dl = DesparsifiedLasso()
     tags = dl.__sklearn_tags__()
     assert not tags.needs_importance_data
-
-
-@pytest.mark.filterwarnings(
-    "error:desparsified_lasso_importance is deprecated"
-)
-def test_deprecation_warning():
-    with pytest.raises(
-        DeprecationWarning, match="Please use class DesparsifiedLasso"
-    ):
-        desparsified_lasso_importance(X=None, y=None)

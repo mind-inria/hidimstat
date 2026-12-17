@@ -1,6 +1,5 @@
 import inspect
 import numbers
-import warnings
 from functools import partial
 from pathlib import Path
 
@@ -30,7 +29,6 @@ SKLEARN_LT_1_9 = parse(sklearn_version).minor < 9
 SKLEARN_LT_1_10 = parse(sklearn_version).minor < 10
 
 __all__ = [
-    "check_loss_method_parameter",
     "check_random_state",
     "check_scoring",
     "check_statistical_test",
@@ -352,36 +350,6 @@ def check_scoring(estimator=None, scoring=None):
             raise ValueError(
                 "No scoring nor estimator was passed to the method."
             )
-
-
-def check_loss_method_parameter(scoring, method, loss):
-    """Check values of method and loss parameters in regard to scoring parameter."""
-    if scoring is None and (method is not None or loss is not None):
-        warnings.warn(
-            "Parameters 'method' and 'loss' are deprecated,"
-            "and will be removed in v0.6.0. Please use 'scoring' instead.",
-            DeprecationWarning,
-            stacklevel=2,
-        )
-        if method is not None and check_vim_predict_method(method) is not None:
-            if method == "predict_proba":
-                return log_loss
-            elif method == "predict":
-                return mean_squared_error
-            else:
-                raise ValueError(
-                    r"Only 'predict' and 'predict_proba' are supported."
-                )
-        elif loss is not None:
-            # Verify that loss is a sklearn metric.
-            module = getattr(loss, "__module__", None)
-            if hasattr(module, "startswith") and module.startswith(
-                "sklearn.metrics."
-            ):
-                return loss
-            else:
-                raise ValueError(f"The loss {loss} is not a 'sklearn.metrics'")
-    return scoring
 
 
 def find_stack_level() -> int:

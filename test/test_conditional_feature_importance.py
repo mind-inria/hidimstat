@@ -17,7 +17,7 @@ from sklearn.linear_model import (
 from sklearn.model_selection import KFold, train_test_split
 from sklearn.utils.validation import check_is_fitted
 
-from hidimstat import CFI, cfi_importance
+from hidimstat import CFI
 from hidimstat._utils.exception import InternalError
 from hidimstat._utils.scenario import multivariate_simulation
 from hidimstat.base_perturbation import BasePerturbation
@@ -732,36 +732,6 @@ def test_assert_dimension_pvalue(data_generator):
         cfi.importance(X, y)
 
 
-@pytest.mark.filterwarnings("ignore:cfi_importance is deprecated")
-@pytest.mark.parametrize(
-    PARAM_NAMES,
-    [(150, 200, None, 4, 0.2, 42, 1.0, 1.0, 0.0)],
-    ids=["high level noise"],
-)
-@pytest.mark.parametrize(
-    "n_permutations, cfi_seed", [(20, 0)], ids=["default_cfi"]
-)
-def test_function_cfi(data_generator, n_permutations, cfi_seed):
-    """Test CFI function"""
-    X, y, important_features = data_generator
-    _, importance, _ = cfi_importance(
-        LinearRegression().fit(X, y),
-        X,
-        y,
-        imputation_model_continuous=LinearRegression(),
-        n_permutations=n_permutations,
-        random_state=cfi_seed,
-    )
-    # check that importance is defined for each feature
-    assert importance.shape == (X.shape[1],)
-    # check that mean importance of important features is
-    # higher than mean importance of other features
-    assert (
-        importance[important_features].mean()
-        > importance[~important_features].mean()
-    )
-
-
 @pytest.mark.parametrize(
     PARAM_NAMES,
     [(10, 10, None, 1, 0.2, 0, 1.0, 1.0, 0.0)],
@@ -1015,12 +985,6 @@ def test_unfitted_estimator(data_generator):
     cfi.fit(X, y)
     # the estimator is fitted internally by CFI.fit
     check_is_fitted(cfi.estimator_)
-
-
-@pytest.mark.filterwarnings("error:cfi_importance is deprecated")
-def test_deprecation_warning():
-    with pytest.raises(DeprecationWarning, match="Please use class CFI"):
-        cfi_importance(estimator=None, X=None, y=None)
 
 
 def test_plot_predictability_arguments_error(cfi_test_data):

@@ -1,9 +1,6 @@
-import warnings
-
 from joblib import Parallel, delayed
 from sklearn.base import clone
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.utils import (
     get_array_cols,
 )
@@ -26,19 +23,6 @@ class LOCO(BasePerturbation):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict", and
-        "predict_proba".
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     statistical_test : callable or str, default="ttest"
         Statistical test function for computing p-values of importance scores.
     feature_groups: dict or None, default=None
@@ -97,8 +81,6 @@ class LOCO(BasePerturbation):
         self,
         estimator,
         scoring=None,
-        method=None,
-        loss=None,
         statistical_test="ttest",
         feature_groups=None,
         n_jobs: int = 1,
@@ -106,8 +88,6 @@ class LOCO(BasePerturbation):
         super().__init__(
             estimator=estimator,
             scoring=scoring,
-            method=method,
-            loss=loss,
             n_permutations=1,
             statistical_test=statistical_test,
             feature_groups=feature_groups,
@@ -173,7 +153,7 @@ class LOCO(BasePerturbation):
             X, self._feature_groups_ids_[features_group_id], drop=True
         )
 
-        scoring_loco = self.scoring(
+        scoring_loco = self.scoring_(
             self._list_estimators[features_group_id], X_minus_j, y
         )
 
@@ -184,68 +164,6 @@ class LOCO(BasePerturbation):
             getattr(self, "estimator_", None) is not None
             and getattr(self, "_list_estimators", None) is not None
         )
-
-
-def loco_importance(
-    estimator,
-    X,
-    y,
-    scoring=None,
-    method=None,
-    loss=None,
-    feature_groups=None,
-    test_statistic="ttest",
-    k_best=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-    n_jobs: int = 1,
-):
-    warnings.warn(
-        "loco_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class LOCO instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = LOCO(
-        estimator=estimator,
-        scoring=scoring,
-        method=method,
-        loss=loss,
-        statistical_test=test_statistic,
-        feature_groups=feature_groups,
-        n_jobs=n_jobs,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.importance_selection(
-        k_best=k_best,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-loco_importance.__doc__ = aggregate_docstring(
-    [
-        LOCO.__doc__,
-        LOCO.__init__.__doc__,
-        LOCO.fit_importance.__doc__,
-        LOCO.importance_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_groups,)
-    Boolean array indicating selected feature groups (True = selected).
-importances : ndarray of shape (n_groups,)
-    Feature group importance scores/test statistics.
-pvalues : ndarray of shape (n_groups,)
-    None because there is no p-value for this method.
-""",
-)
 
 
 class LOCOCV(BasePerturbationCV):
@@ -264,19 +182,7 @@ class LOCOCV(BasePerturbationCV):
     scoring : srt, callable
         Strategy to evaluate the performance of the estimator to compute
         importance scores. Based on :func:`sklearn.metrics.check_scoring`.
-    method : str, default=None
-        The method used for making predictions. This determines the predictions
-        passed to the loss function. Supported methods are "predict",
-        "predict_proba", "decision_function", "transform".
 
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
-    loss : callable, default=None
-        The function to compute the loss when comparing the perturbed model
-        to the original model.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0. Please use parameter 'scoring' instead.
     feature_groups: dict or None, default=None
         A dictionary where the keys are the group names and the values are the
         list of column names corresponding to each features group. If None,
@@ -322,16 +228,12 @@ class LOCOCV(BasePerturbationCV):
         estimators,
         cv,
         scoring=None,
-        method=None,
-        loss=None,
         statistical_test="nb-ttest",
         feature_groups=None,
         n_jobs=1,
     ):
         super().__init__(estimators, cv, statistical_test, n_jobs)
         self.scoring = scoring
-        self.method = method
-        self.loss = loss
         self.feature_groups = feature_groups
 
     def _fit_single_split(self, estimator, X_train, y_train):
@@ -339,8 +241,6 @@ class LOCOCV(BasePerturbationCV):
         loco = LOCO(
             estimator=estimator,
             scoring=self.scoring,
-            method=self.method,
-            loss=self.loss,
             feature_groups=self.feature_groups,
             n_jobs=1,  # no parallelization inside the fold
         )

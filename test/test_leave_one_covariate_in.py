@@ -8,7 +8,7 @@ from sklearn.datasets import make_classification
 from sklearn.linear_model import LinearRegression, LogisticRegression, RidgeCV
 from sklearn.model_selection import KFold, train_test_split
 
-from hidimstat import LOCI, LOCICV, loci_importance
+from hidimstat import LOCI, LOCICV
 from hidimstat.base_perturbation import BasePerturbation
 from hidimstat.statistical_tools import fdp_power
 
@@ -170,34 +170,6 @@ def test_raises_value_error(data_generator):
         loci.importance(X, y)
 
 
-@pytest.mark.filterwarnings("ignore:loci_importance is deprecated")
-@pytest.mark.parametrize(
-    "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
-    [(100, 20, None, 4, 0, 42, 1, 10, 0)],
-    ids=["basic data"],
-)
-def test_loci_function(data_generator):
-    """Test the function of LOCI algorithm on a linear scenario."""
-    X, y, important_features = data_generator
-
-    X_train, _, y_train, _ = train_test_split(X, y, random_state=0)
-
-    regression_model = LinearRegression()
-    regression_model.fit(X_train, y_train)
-
-    _, importance, _ = loci_importance(
-        regression_model,
-        X,
-        y,
-    )
-
-    assert importance.shape == (X.shape[1],)
-    assert (
-        importance[important_features].mean()
-        > importance[~important_features].mean()
-    )
-
-
 @pytest.mark.parametrize(
     "n_samples, n_features, n_targets, support_size, rho, seed, value, signal_noise_ratio, rho_serial",
     [(500, 50, None, 5, 0.0, 0, 2.0, 8, 0.0)],
@@ -230,9 +202,3 @@ def test_loci_cv(data_generator):
     )
     assert fdp < alpha
     assert power >= 0.8
-
-
-@pytest.mark.filterwarnings("error:loci_importance is deprecated")
-def test_deprecation_warning():
-    with pytest.raises(DeprecationWarning, match="Please use class LOCI"):
-        loci_importance(estimator=None, X=None, y=None)

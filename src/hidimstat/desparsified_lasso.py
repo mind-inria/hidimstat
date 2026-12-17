@@ -14,11 +14,9 @@ from sklearn.linear_model import (
     MultiTaskLasso,
     MultiTaskLassoCV,
 )
-from sklearn.model_selection import KFold
 from sklearn.preprocessing import StandardScaler
 from sklearn.utils.validation import check_memory
 
-from hidimstat._utils.docstring import aggregate_docstring
 from hidimstat._utils.regression import alpha_max
 from hidimstat._utils.utils import (
     check_random_state,
@@ -75,11 +73,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         Confidence level for intervals.
     distribution : str, default='norm'
         Distribution for p-values, only 'norm' supported.
-    epsilon_pvalue : float, default=1e-14
-        Small constant to avoid numerical issues.
-
-        .. deprecated:: 0.5.0
-            Will be removed in 0.6.0.
     test : {'chi2', 'F'}, default='chi2'
         Test statistic for p-values:
         - 'chi2': Chi-squared test (large samples)
@@ -153,7 +146,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         # parameters for tests
         confidence=0.95,
         distribution="norm",
-        epsilon_pvalue=1e-14,
         test="chi2",
         covariance=None,
         # parameters for optimization
@@ -179,7 +171,6 @@ class DesparsifiedLasso(BaseVariableImportance):
         # parameters for test
         self.confidence = confidence
         self.distribution = distribution
-        self.epsilon_pvalue = epsilon_pvalue
         self.covariance = covariance
         self.test = test
         # parameters for optimization
@@ -251,12 +242,6 @@ class DesparsifiedLasso(BaseVariableImportance):
             self.covariance, np.ndarray
         ):
             raise TypeError("'covariance' needs to be a np.ndarray.")
-
-        warnings.warn(
-            "'epsilon_pvalue' is deprecated and will be removed in 0.6.0",
-            DeprecationWarning,
-            stacklevel=2,
-        )
 
     def fit(self, X, y):
         """
@@ -633,108 +618,6 @@ def _joblib_compute_residuals(X, id_column, clf, gram, return_clf):
         return z, precision_diagonal_i, clf
     else:
         return z, precision_diagonal_i, None
-
-
-def desparsified_lasso_importance(
-    X,
-    y,
-    estimator=LassoCV(
-        eps=1e-2,
-        fit_intercept=False,
-        cv=KFold(n_splits=5, shuffle=True, random_state=0),
-        tol=1e-3,
-        max_iter=5000,
-        random_state=0,
-    ),
-    centered=True,
-    dof_ajdustement=False,
-    # parameters for model_x
-    model_x=Lasso(),
-    preconfigure_model_x_path=True,
-    alpha_max_fraction=0.01,
-    save_model_x=False,
-    random_state=None,
-    # parameters for reid
-    tolerance_reid=1e-4,
-    noise_method="AR",
-    order=1,
-    stationary=True,
-    # parameters for tests
-    confidence=0.95,
-    distribution="norm",
-    epsilon_pvalue=1e-14,
-    test="chi2",
-    covariance=None,
-    # parameter for optimization
-    n_jobs=1,
-    memory=None,
-    verbose=0,
-    # parameter for selections
-    k_lowest=None,
-    percentile=None,
-    threshold_min=None,
-    threshold_max=None,
-):
-    warnings.warn(
-        "desparsified_lasso_importance is deprecated and will be removed in version 0.6.0. "
-        "Please use class DesparsifiedLasso instead.",
-        DeprecationWarning,
-        stacklevel=2,
-    )
-
-    methods = DesparsifiedLasso(
-        estimator=estimator,
-        centered=centered,
-        dof_ajdustement=dof_ajdustement,
-        model_x=model_x,
-        preconfigure_model_x_path=preconfigure_model_x_path,
-        alpha_max_fraction=alpha_max_fraction,
-        save_model_x=save_model_x,
-        random_state=random_state,
-        tolerance_reid=tolerance_reid,
-        noise_method=noise_method,
-        order=order,
-        stationary=stationary,
-        confidence=confidence,
-        distribution=distribution,
-        epsilon_pvalue=epsilon_pvalue,
-        test=test,
-        covariance=covariance,
-        n_jobs=n_jobs,
-        memory=memory,
-        verbose=verbose,
-    )
-    methods.fit_importance(X, y)
-    selection = methods.pvalue_selection(
-        k_lowest=k_lowest,
-        percentile=percentile,
-        threshold_min=threshold_min,
-        threshold_max=threshold_max,
-    )
-    return selection, methods.importances_, methods.pvalues_
-
-
-# use the docstring of the class for the function
-desparsified_lasso_importance.__doc__ = aggregate_docstring(
-    [
-        DesparsifiedLasso.__doc__,
-        DesparsifiedLasso.__init__.__doc__,
-        DesparsifiedLasso.fit_importance.__doc__,
-        DesparsifiedLasso.pvalue_selection.__doc__,
-    ],
-    """
-Returns
--------
-selection : ndarray of shape (n_features,)
-    Boolean array indicating selected features (True = selected)
-importances : ndarray of shape (n_features,)
-    Feature importance scores/test statistics. For features not selected
-    during screening, scores are set to 0.
-pvalues : ndarray of shape (n_features,)
-    Two-sided p-values for each feature under Gaussian null hypothesis.
-    For features not selected during screening, p-values are set to 1.
-""",
-)
 
 
 def _reid(
