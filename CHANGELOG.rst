@@ -23,3 +23,4 @@ Changes
 - :bdg-warning:`API` removed deprecated parameters of ``DesparsifiedLasso``, ``ModelXKnockoff``, and ``D0CRT`` (:gh:`897` by `Marc Hulcelle`_).
 - :bdg-secondary:`Maint` adding scheduled weekly doc build (:gh:`903` by `Marc Hulcelle`_).
 - :bdg-warning:`API` deprecating dimensions of pvalues parameter for quantile_aggregation method (:gh:`902` by `Marc Hulcelle`_).
+- :bdg-secondary:`Maint` doc building is not executed in draft PR (:gh:`906` by `Marc Hulcelle`_).
