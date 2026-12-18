@@ -90,11 +90,11 @@ class DesparsifiedLasso(BaseVariableImportance):
     ----------
     estimator_: LassoCV or MultiTaskLassoCV instance
         Fitted attribute `estimator`.
-    importances_ : ndarray of shape (n_features,)
+    importances_ : ndarray of shape (n_features,) or (n_features, n_task)
         Debiased coefficient estimates for each feature.
-    pvalues_ : ndarray of shape (n_features,)
+    pvalues_ : ndarray of shape (n_features,) or (n_features, n_task)
         Two-sided p-values for each feature.
-    pvalues_corr_ : ndarray of shape (n_features,)
+    pvalues_corr_ : ndarray of shape (n_features,) or (n_features, n_task)
         Multiple testing corrected p-values for each feature.
     sigma_hat_ : float or ndarray of shape (n_task, n_task)
         Estimated noise level.
@@ -602,7 +602,7 @@ def _joblib_compute_residuals(X, id_column, clf, gram, return_clf):
     X_minus_i = X[:, mask]
     X_i = X[:, id_column]
 
-    if isinstance(clf, Lasso):
+    if not isinstance(clf, MultiTaskLasso):
         clf.set_params(
             precompute=gram[
                 :,
