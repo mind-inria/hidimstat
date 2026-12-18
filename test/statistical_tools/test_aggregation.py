@@ -101,3 +101,13 @@ def test_adaptive_quantiles():
 
     assert_almost_equal(pval, expected, decimal=2)
     assert_equal(pval[-2] >= pval[-1], True)
+
+
+@pytest.mark.filterwarnings("error:The dimensions of the input")
+def test_quantile_aggregation_deprecation_warning():
+    with pytest.raises(
+        DeprecationWarning,
+        match=r"The dimensions of the input \(n_repeats, n_pvalues\) is deprecated"
+        ", and dimensions will be swapped in 0.7.0.",
+    ):
+        quantile_aggregation(pvals=np.zeros((2, 2)))
