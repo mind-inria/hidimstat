@@ -22,3 +22,4 @@ Changes
 - :bdg-warning:`API` swapping dimensions of ``pvalues_`` and ``importances_`` attributes of ``ModelXKnockoff``.
 - :bdg-warning:`API` removed deprecated parameters of ``DesparsifiedLasso``, ``ModelXKnockoff``, and ``D0CRT`` (:gh:`897` by `Marc Hulcelle`_).
 - :bdg-warning:`API` deprecating dimensions of pvalues parameter for quantile_aggregation method (:gh:`902` by `Marc Hulcelle`_).
+- :bdg-danger:`Fix` fixing issue that disabled MultiTaskLasso support for ``model_x`` in ``DesparsifiedLasso`` (:gh:`904` by `Marc Hulcelle`_).
