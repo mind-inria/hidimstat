@@ -104,6 +104,18 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         self._groups_ids = None
         self.random_state = random_state
 
+    def _check_fit_attributes(self):
+        """
+        Check attributes needed during fitting of the estimator.
+        """
+        super()._check_fit_attributes()
+        BaseVariableImportance._check_fit_attributes(self)
+
+        if not isinstance(self.n_permutations, numbers.Number):
+            raise TypeError("'n_permutations' must be a float.")
+        if self.n_permutations <= 0:
+            raise ValueError("'n_permutations' must be strictly positive.")
+
     def fit(self, X, y=None):
         """
         Initialize feature groups based on input data.
@@ -139,21 +151,13 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         super().fit(X, y)
         return self
 
-    def _check_fit_attributes(self):
-        """
-        Check attributes needed during fitting of the estimator.
-        """
-        super()._check_fit_attributes()
-        BaseVariableImportance._check_fit_attributes(self)
-
-        if not isinstance(self.n_permutations, numbers.Number):
-            raise TypeError("'n_permutations' must be a float.")
-        if self.n_permutations <= 0:
-            raise ValueError("'n_permutations' must be strictly positive.")
-
     def _check_compatibility(self, X):
         """Check compatibility between input data and fitted model."""
         super()._check_compatibility(X)
+
+    def _permutation(self, X, features_group_id, random_state=None):
+        """Method for creating the permuted data for the j-th group of covariates."""
+        raise NotImplementedError
 
     def _joblib_score_one_feature_group(
         self, X, y, features_group_id, random_state=None
@@ -239,6 +243,49 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
             ]
         )
 
+    def _run_all_importance_checks(self, X):
+        """
+        Run all checks needed for importance() execution.
+        """
+        check_is_fitted(self)
+        self._check_compatibility(X)
+        self._statistical_test_ = check_statistical_test(self.statistical_test)
+        self.scoring_ = check_scoring(
+            estimator=self.estimator_, scoring=self.scoring
+        )
+        self._rng_ = check_random_state(self.random_state)
+
+    def _compute_importance(self, X, y):
+        """
+        Run the importance computation.
+        """
+        self.score_reference_ = self._compute_score_reference(X, y)
+        # Parallelize the computation of the importance scores for each group
+        out_list = Parallel(n_jobs=self.n_jobs)(
+            delayed(self._joblib_score_one_feature_group)(
+                X, y, features_group_id, random_state=child_state
+            )
+            for features_group_id, child_state in enumerate(
+                self._rng_.spawn(self.n_feature_groups_)
+            )
+        )
+        self.score_ = np.stack(out_list, axis=0)
+        score_differences_ = self._compute_score_difference()
+        self.importances_ = np.mean(score_differences_, axis=1)
+
+        return score_differences_
+
+    def _run_statistical_tests(self, score_differences):
+        """
+        Run statistical tests on score differences.
+        """
+        self.pvalues_ = self._statistical_test_(score_differences).pvalue
+
+        if self.pvalues_.shape[0] != self.n_feature_groups_:
+            raise ValueError(
+                "The statistical test doesn't provide the correct dimension."
+            )
+
     def importance(self, X, y):
         """
         Compute the importance scores for each group of covariates.
@@ -264,35 +311,10 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         When no group has been specified, the importance is computed for each single
         feature.
         """
-        check_is_fitted(self)
-        self._check_compatibility(X)
-        statistical_test = check_statistical_test(self.statistical_test)
-        self.scoring_ = check_scoring(
-            estimator=self.estimator_, scoring=self.scoring
-        )
-        rng = check_random_state(self.random_state)
+        self._run_all_importance_checks(X)
+        score_differences_ = self._compute_importance(X, y)
+        self._run_statistical_tests(score_differences_)
 
-        self.score_reference_ = self._compute_score_reference(X, y)
-        # Parallelize the computation of the importance scores for each group
-        out_list = Parallel(n_jobs=self.n_jobs)(
-            delayed(self._joblib_score_one_feature_group)(
-                X, y, features_group_id, random_state=child_state
-            )
-            for features_group_id, child_state in enumerate(
-                rng.spawn(self.n_feature_groups_)
-            )
-        )
-        self.score_ = np.stack(out_list, axis=0)
-
-        score_differences_ = self._compute_score_difference()
-
-        self.importances_ = np.mean(score_differences_, axis=1)
-        self.pvalues_ = statistical_test(score_differences_).pvalue
-
-        if self.pvalues_.shape[0] != self.n_feature_groups_:
-            raise ValueError(
-                "The statistical test doesn't provide the correct dimension."
-            )
         return self.importances_
 
     def _check_importance(self):
@@ -308,10 +330,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
             raise ValueError(
                 "The importance method need to be called before calling this method."
             )
-
-    def _permutation(self, X, features_group_id, random_state=None):
-        """Method for creating the permuted data for the j-th group of covariates."""
-        raise NotImplementedError
 
 
 class BasePerturbationCV(BaseVariableImportance):
@@ -488,7 +506,8 @@ class BasePerturbationCV(BaseVariableImportance):
         """
         Compute the importance scores for each group of features for a train/test split.
         """
-        importance_estimator.importance(X_test, y_test)
+        importance_estimator._run_all_importance_checks(X_test)
+        importance_estimator._compute_importance(X_test, y_test)
 
         return importance_estimator
 
