@@ -90,11 +90,11 @@ class DesparsifiedLasso(BaseVariableImportance):
     ----------
     estimator_: LassoCV or MultiTaskLassoCV instance
         Fitted attribute `estimator`.
-    importances_ : ndarray of shape (n_features,)
+    importances_ : ndarray of shape (n_features,) or (n_features, n_task)
         Debiased coefficient estimates for each feature.
-    pvalues_ : ndarray of shape (n_features,)
+    pvalues_ : ndarray of shape (n_features,) or (n_features, n_task)
         Two-sided p-values for each feature.
-    pvalues_corr_ : ndarray of shape (n_features,)
+    pvalues_corr_ : ndarray of shape (n_features,) or (n_features, n_task)
         Multiple testing corrected p-values for each feature.
     sigma_hat_ : float or ndarray of shape (n_task, n_task)
         Estimated noise level.
@@ -592,7 +592,8 @@ def _joblib_compute_residuals(X, id_column, clf, gram, return_clf):
 
     Notes
     -----
-    Uses sklearn's Lasso with precomputed Gram matrix for efficiency.
+    For Lasso, the function uses a precomputed Gram matrix for efficiency.
+    This feature is not available for MultiTaskLasso.
     """
     n_samples, _ = X.shape
 
@@ -601,11 +602,13 @@ def _joblib_compute_residuals(X, id_column, clf, gram, return_clf):
     X_minus_i = X[:, mask]
     X_i = X[:, id_column]
 
-    clf.set_params(
-        precompute=gram[
-            :, generate_group_mask(gram.shape[0], id_column, selected=False)
-        ][generate_group_mask(gram.shape[1], id_column, selected=False)]
-    )
+    if not isinstance(clf, MultiTaskLasso):
+        clf.set_params(
+            precompute=gram[
+                :,
+                generate_group_mask(gram.shape[0], id_column, selected=False),
+            ][generate_group_mask(gram.shape[1], id_column, selected=False)]
+        )
     # Fitting the Lasso model and computing the residuals
     clf.fit(X_minus_i, X_i)
     z = X_i - clf.predict(X_minus_i)
