@@ -88,7 +88,7 @@ jobs:
         needs: [check_skip_flags]
         # Downstream jobs (build_docs, deploy_on_main) are skipped as well
         # since a skipped dependency propagates.
-        if: needs.check_skip_flags.outputs.skip != 'true' && github.event.pull_request.draft == false
+        if: needs.check_skip_flags.outputs.skip != 'true' && github.event.pull_request.draft != true
         runs-on: ubuntu-latest
         steps:
         -   name: Checkout
