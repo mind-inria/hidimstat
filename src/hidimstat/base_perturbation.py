@@ -162,6 +162,11 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
     def _run_all_importance_checks(self, X):
         """
         Run all checks needed for importance() execution.
+
+        Parameters
+        ----------
+        X: array-like of shape (n_samples, n_features)
+            The input samples.
         """
         check_is_fitted(self)
         self._check_compatibility(X)
@@ -258,6 +263,19 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
     def _compute_importance(self, X, y):
         """
         Run the importance computation.
+
+        Parameters
+        ----------
+        X: array-like of shape (n_samples, n_features)
+            The input samples.
+
+        y: array-like of shape (n_samples,)
+            The input groundtruth.
+
+        Returns
+        -------
+        score: array-like of shape (self.n_feature_groups_, n_samples)
+            The score difference.
         """
         self.score_reference_ = self._compute_score_reference(X, y)
         # Parallelize the computation of the importance scores for each group
@@ -278,6 +296,11 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
     def _run_statistical_tests(self, score_differences):
         """
         Run statistical tests on score differences.
+
+        Parameters
+        ----------
+        score_differences: array-like of shape (self.n_feature_groups_, n_samples)
+            The score differences on which to run the statistical tests.
         """
         self.pvalues_ = self._statistical_test_(score_differences).pvalue
 
