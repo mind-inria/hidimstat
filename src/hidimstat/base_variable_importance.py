@@ -117,15 +117,6 @@ class BaseVariableImportance(BaseEstimator):
         """
         raise NotImplementedError
 
-    def _check_importance(self):
-        """
-        Checks if the importance scores have been computed.
-        """
-        if getattr(self, "importances_", None) is None:
-            raise ValueError(
-                "The importance method need to be called before calling this method."
-            )
-
     def importance(self, X, y):
         """
         Compute feature importance scores on input data.
@@ -170,6 +161,15 @@ class BaseVariableImportance(BaseEstimator):
         """
         self.fit(X, y)
         return self.importance(X, y)
+
+    def _check_importance(self):
+        """
+        Checks if the importance scores have been computed.
+        """
+        if getattr(self, "importances_", None) is None:
+            raise ValueError(
+                "The importance method need to be called before calling this method."
+            )
 
     def importance_selection(
         self,

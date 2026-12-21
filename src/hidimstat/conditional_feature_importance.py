@@ -286,7 +286,7 @@ class CFI(BasePerturbation):
         importances_ : ndarray of shape (n_groups,)
             The importance scores for each feature group.
         """
-        importances = super().importance(X, y)
+        importances_ = super().importance(X, y)
 
         if feat_predictability:
             self.feature_predictability_ = np.asarray(
@@ -301,7 +301,7 @@ class CFI(BasePerturbation):
                     )
                 )
             )
-        return importances
+        return importances_
 
     def plot_feature_predictability(
         self,
