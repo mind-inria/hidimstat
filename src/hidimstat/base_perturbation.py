@@ -159,6 +159,18 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
         """Method for creating the permuted data for the j-th group of covariates."""
         raise NotImplementedError
 
+    def _run_all_importance_checks(self, X):
+        """
+        Run all checks needed for importance() execution.
+        """
+        check_is_fitted(self)
+        self._check_compatibility(X)
+        self._statistical_test_ = check_statistical_test(self.statistical_test)
+        self.scoring_ = check_scoring(
+            estimator=self.estimator_, scoring=self.scoring
+        )
+        self._rng_ = check_random_state(self.random_state)
+
     def _joblib_score_one_feature_group(
         self, X, y, features_group_id, random_state=None
     ):
@@ -242,18 +254,6 @@ class BasePerturbation(GroupVariableImportanceMixin, BaseVariableImportance):
                 for j in range(self.n_feature_groups_)
             ]
         )
-
-    def _run_all_importance_checks(self, X):
-        """
-        Run all checks needed for importance() execution.
-        """
-        check_is_fitted(self)
-        self._check_compatibility(X)
-        self._statistical_test_ = check_statistical_test(self.statistical_test)
-        self.scoring_ = check_scoring(
-            estimator=self.estimator_, scoring=self.scoring
-        )
-        self._rng_ = check_random_state(self.random_state)
 
     def _compute_importance(self, X, y):
         """
